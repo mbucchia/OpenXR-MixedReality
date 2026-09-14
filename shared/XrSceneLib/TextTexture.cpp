@@ -20,24 +20,25 @@ engine::TextTexture::TextTexture(Context& context, TextTextureInfo textInfo)
         DWRITE_FACTORY_TYPE_SHARED, winrt::guid_of<IDWriteFactory2>(), reinterpret_cast<IUnknown**>(m_dwriteFactory.put_void())));
 
     const winrt::com_ptr<IDXGIDevice> dxgiDevice = device.as<IDXGIDevice>();
-    CHECK_HRCMD(m_d2dFactory->CreateDevice(dxgiDevice.get(), m_d2dDevice.put()));
-    CHECK_HRCMD(m_d2dDevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_d2dContext.put()));
+    if (SUCCEEDED(m_d2dFactory->CreateDevice(dxgiDevice.get(), m_d2dDevice.put()))) {
+        CHECK_HRCMD(m_d2dDevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_d2dContext.put()));
 
-    //
-    // Create text format.
-    //
-    CHECK_HRCMD(m_dwriteFactory->CreateTextFormat(m_textInfo.FontName,
-                                                  nullptr,
-                                                  DWRITE_FONT_WEIGHT_NORMAL,
-                                                  DWRITE_FONT_STYLE_NORMAL,
-                                                  DWRITE_FONT_STRETCH_NORMAL,
-                                                  m_textInfo.FontSize,
-                                                  L"en-US",
-                                                  m_textFormat.put()));
-    CHECK_HRCMD(m_textFormat->SetTextAlignment(m_textInfo.TextAlignment));
-    CHECK_HRCMD(m_textFormat->SetParagraphAlignment(m_textInfo.ParagraphAlignment));
+        //
+        // Create text format.
+        //
+        CHECK_HRCMD(m_dwriteFactory->CreateTextFormat(m_textInfo.FontName,
+                                                      nullptr,
+                                                      DWRITE_FONT_WEIGHT_NORMAL,
+                                                      DWRITE_FONT_STYLE_NORMAL,
+                                                      DWRITE_FONT_STRETCH_NORMAL,
+                                                      m_textInfo.FontSize,
+                                                      L"en-US",
+                                                      m_textFormat.put()));
+        CHECK_HRCMD(m_textFormat->SetTextAlignment(m_textInfo.TextAlignment));
+        CHECK_HRCMD(m_textFormat->SetParagraphAlignment(m_textInfo.ParagraphAlignment));
 
-    CHECK_HRCMD(m_d2dFactory->CreateDrawingStateBlock(m_stateBlock.put()));
+        CHECK_HRCMD(m_d2dFactory->CreateDrawingStateBlock(m_stateBlock.put()));
+    }
 
     //
     // Set up 2D rendering modes.
@@ -58,44 +59,48 @@ engine::TextTexture::TextTexture(Context& context, TextTextureInfo textInfo)
                                                0);
     CHECK_HRCMD(device->CreateTexture2D(&texDesc, nullptr, m_textDWriteTexture.put()));
 
-    winrt::com_ptr<IDXGISurface> dxgiPerfBuffer = m_textDWriteTexture.as<IDXGISurface>();
-    CHECK_HRCMD(m_d2dContext->CreateBitmapFromDxgiSurface(dxgiPerfBuffer.get(), &bitmapProperties, m_d2dTargetBitmap.put()));
+    if (m_d2dContext) {
+        winrt::com_ptr<IDXGISurface> dxgiPerfBuffer = m_textDWriteTexture.as<IDXGISurface>();
+        CHECK_HRCMD(m_d2dContext->CreateBitmapFromDxgiSurface(dxgiPerfBuffer.get(), &bitmapProperties, m_d2dTargetBitmap.put()));
 
-    m_d2dContext->SetTarget(m_d2dTargetBitmap.get());
-    m_d2dContext->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
-    m_d2dContext->SetTransform(D2D1::Matrix3x2F::Identity());
+        m_d2dContext->SetTarget(m_d2dTargetBitmap.get());
+        m_d2dContext->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+        m_d2dContext->SetTransform(D2D1::Matrix3x2F::Identity());
 
-    const auto& foreground = m_textInfo.Foreground;
-    const D2D1::ColorF brushColor(foreground.x, foreground.y, foreground.z, foreground.w);
-    CHECK_HRCMD(m_d2dContext->CreateSolidColorBrush(brushColor, m_brush.put()));
+        const auto& foreground = m_textInfo.Foreground;
+        const D2D1::ColorF brushColor(foreground.x, foreground.y, foreground.z, foreground.w);
+        CHECK_HRCMD(m_d2dContext->CreateSolidColorBrush(brushColor, m_brush.put()));
+    }
 }
 
 void engine::TextTexture::Draw(const char* text) {
-    m_d2dContext->SaveDrawingState(m_stateBlock.get());
+    if (m_d2dContext) {
+        m_d2dContext->SaveDrawingState(m_stateBlock.get());
 
-    const D2D1_SIZE_F renderTargetSize = m_d2dContext->GetSize();
-    m_d2dContext->BeginDraw();
+        const D2D1_SIZE_F renderTargetSize = m_d2dContext->GetSize();
+        m_d2dContext->BeginDraw();
 
-    const auto& background = m_textInfo.Background;
-    m_d2dContext->Clear(D2D1::ColorF(background.x, background.y, background.z, background.w));
+        const auto& background = m_textInfo.Background;
+        m_d2dContext->Clear(D2D1::ColorF(background.x, background.y, background.z, background.w));
 
-    const UINT32 textLength = text ? static_cast<UINT32>(strlen(text)) : 0;
-    if (textLength > 0) {
-        const auto& margin = m_textInfo.Margin;
-        std::wstring wtext = xr::utf8_to_wide(text);
-        m_d2dContext->DrawText(wtext.c_str(),
-                               (UINT32)wtext.size(),
-                               m_textFormat.get(),
-                               D2D1::RectF(m_textInfo.Margin,
-                                           m_textInfo.Margin,
-                                           renderTargetSize.width - m_textInfo.Margin * 2,
-                                           renderTargetSize.height - m_textInfo.Margin * 2),
-                               m_brush.get());
+        const UINT32 textLength = text ? static_cast<UINT32>(strlen(text)) : 0;
+        if (textLength > 0) {
+            const auto& margin = m_textInfo.Margin;
+            std::wstring wtext = xr::utf8_to_wide(text);
+            m_d2dContext->DrawText(wtext.c_str(),
+                                   (UINT32)wtext.size(),
+                                   m_textFormat.get(),
+                                   D2D1::RectF(m_textInfo.Margin,
+                                               m_textInfo.Margin,
+                                               renderTargetSize.width - m_textInfo.Margin * 2,
+                                               renderTargetSize.height - m_textInfo.Margin * 2),
+                                   m_brush.get());
+        }
+
+        m_d2dContext->EndDraw();
+
+        m_d2dContext->RestoreDrawingState(m_stateBlock.get());
     }
-
-    m_d2dContext->EndDraw();
-
-    m_d2dContext->RestoreDrawingState(m_stateBlock.get());
 }
 
 ID3D11Texture2D* engine::TextTexture::Texture() const {
