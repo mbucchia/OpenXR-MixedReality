@@ -39,7 +39,7 @@ namespace sample {
                                                  const std::vector<const char*>& extensions) {
         XrInstanceCreateInfo instanceCreateInfo{XR_TYPE_INSTANCE_CREATE_INFO};
         xr::SetEnabledExtensions(instanceCreateInfo, extensions);
-        xr::SetApplicationInfo(instanceCreateInfo.applicationInfo, appInfo, engineInfo);
+        xr::SetApplicationInfo(instanceCreateInfo.applicationInfo, appInfo, engineInfo, XR_MAKE_VERSION(1, 0, 34));
 
         xr::InstanceHandle instance;
         CHECK_XRCMD(xrCreateInstance(&instanceCreateInfo, instance.Put(xrDestroyInstance)));

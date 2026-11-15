@@ -3,20 +3,14 @@
   <ItemGroup>
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Scene_ControllerActions.cpp" />
-    <ClCompile Include="..\SampleSceneUwp\Scene_HandTracking.cpp" />
-    <ClCompile Include="Scene_TrackingState.cpp" />
-    <ClCompile Include="Scene_QuadLayers.cpp" />
-    <ClCompile Include="..\EyeGazeInteractionUwp\Scene_EyeGazeInteraction.cpp" />
     <ClCompile Include="Scene_Animation.cpp" />
-    <ClCompile Include="Scene_VisibilityMask.cpp" />
     <ClCompile Include="Scene_FovModifier.cpp" />
     <ClCompile Include="Scene_Menu.cpp" />
-    <ClCompile Include="Scene_Pause.cpp" />
     <ClCompile Include="Scene_ProjectionConfig.cpp" />
     <ClCompile Include="Scene_SwapchainFormat.cpp" />
     <ClCompile Include="Scene_ProjectionQuality.cpp" />
     <ClCompile Include="Scene_Stage.cpp" />
+    <ClCompile Include="..\EyeGazeInteractionUwp\Scene_EyeGazeInteraction.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
