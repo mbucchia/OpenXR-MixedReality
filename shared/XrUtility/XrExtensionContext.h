@@ -5,6 +5,12 @@
 
 #include "XrEnumerate.h"
 
+// Steam Frame controller interaction profile (vendor extension, not in the OpenXR registry headers).
+// https://partner.steamgames.com/doc/steamhardware/steamframe/input
+#ifndef XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME
+#define XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME "XR_VALVE_frame_controller_interaction"
+#endif
+
 namespace xr {
     struct ExtensionContext {
         bool SupportsD3D11{false};
@@ -19,6 +25,7 @@ namespace xr {
         bool SupportsColorScaleBias{false};
         bool SupportsPalmPose{false};
         bool SupportsViveTrackers{false};
+        bool SupportsValveFrameController{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -62,6 +69,7 @@ namespace xr {
         extensions.SupportsColorScaleBias = extensions.IsEnabled(XR_KHR_COMPOSITION_LAYER_COLOR_SCALE_BIAS_EXTENSION_NAME);
         extensions.SupportsPalmPose = extensions.IsEnabled(XR_EXT_PALM_POSE_EXTENSION_NAME);
         extensions.SupportsViveTrackers = extensions.IsEnabled(XR_HTCX_VIVE_TRACKER_INTERACTION_EXTENSION_NAME);
+        extensions.SupportsValveFrameController = extensions.IsEnabled(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
 
         return extensions;
     }

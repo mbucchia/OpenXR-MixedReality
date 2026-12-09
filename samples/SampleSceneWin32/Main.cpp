@@ -56,6 +56,7 @@ void EnterVR() {
         appConfig.RequestedExtensions.push_back(XR_EXT_PALM_POSE_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_HTCX_VIVE_TRACKER_INTERACTION_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
 
         // NOTE: Uncomment a filter below to test specific action binding of given profile.
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/microsoft/motion_controller");
@@ -63,6 +64,7 @@ void EnterVR() {
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/htc/vive_controller");
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/valve/index_controller");
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/khr/simple_controller");
+        // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/valve/frame_controller_valve");
 
         app = engine::CreateXrApp(appConfig);
 

@@ -38,6 +38,8 @@ namespace {
         static constexpr char const* ViveController = "/interaction_profiles/htc/vive_controller";
         static constexpr char const* IndexController = "/interaction_profiles/valve/index_controller";
         static constexpr char const* ViveTracker = "/interaction_profiles/htc/vive_tracker_htcx";
+        // Requires XR_VALVE_frame_controller_interaction.
+        static constexpr char const* FrameController = "/interaction_profiles/valve/frame_controller_valve";
     };
 
     constexpr char const* aimPoseActionName[xr::Side::Count] = {"left_aim", "right_aim"};
@@ -281,6 +283,7 @@ namespace {
                           {InteractionProfiles::TouchController, "trigger/value", nullptr},
                           {InteractionProfiles::ViveController, "trigger/value", nullptr},
                           {InteractionProfiles::IndexController, "trigger/value", nullptr},
+                          {InteractionProfiles::FrameController, "trigger/value", nullptr},
                       });
 
             addAction("trigger_click",
@@ -290,6 +293,7 @@ namespace {
                           {InteractionProfiles::TouchController, "trigger/value", nullptr},
                           {InteractionProfiles::ViveController, "trigger/click", nullptr},
                           {InteractionProfiles::IndexController, "trigger/click", nullptr},
+                          {InteractionProfiles::FrameController, "trigger/click", nullptr},
                           {InteractionProfiles::ViveTracker, "trigger/click", nullptr},
                       });
             addAction("trigger_touch",
@@ -297,12 +301,24 @@ namespace {
                       {
                           {InteractionProfiles::TouchController, "trigger/touch", nullptr},
                           {InteractionProfiles::IndexController, "trigger/touch", nullptr},
+                          {InteractionProfiles::FrameController, "trigger/touch", nullptr},
+                      });
+            addAction("bumper",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "bumper/click", nullptr},
+                      });
+            addAction("bumper_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "bumper/touch", nullptr},
                       });
             addAction("squeeze_value",
                       XR_ACTION_TYPE_FLOAT_INPUT,
                       {
                           {InteractionProfiles::TouchController, "squeeze/value", nullptr},
                           {InteractionProfiles::IndexController, "squeeze/value", nullptr},
+                          {InteractionProfiles::FrameController, "squeeze/value", nullptr},
                       });
             addAction("squeeze_click",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
@@ -311,7 +327,13 @@ namespace {
                           {InteractionProfiles::TouchController, "squeeze/value", nullptr},
                           {InteractionProfiles::ViveController, "squeeze/click", nullptr},
                           {InteractionProfiles::IndexController, "squeeze/value", nullptr},
+                          {InteractionProfiles::FrameController, "squeeze/click", nullptr},
                           {InteractionProfiles::ViveTracker, "squeeze/click", nullptr},
+                      });
+            addAction("squeeze_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "squeeze/touch", nullptr},
                       });
             addAction("squeeze_force",
                       XR_ACTION_TYPE_FLOAT_INPUT,
@@ -324,6 +346,7 @@ namespace {
                           {InteractionProfiles::MotionController, "thumbstick/x", nullptr},
                           {InteractionProfiles::TouchController, "thumbstick/x", nullptr},
                           {InteractionProfiles::IndexController, "thumbstick/x", nullptr},
+                          {InteractionProfiles::FrameController, "thumbstick/x", nullptr},
                       });
             addAction("thumbstick_y",
                       XR_ACTION_TYPE_FLOAT_INPUT,
@@ -331,6 +354,7 @@ namespace {
                           {InteractionProfiles::MotionController, "thumbstick/y", nullptr},
                           {InteractionProfiles::TouchController, "thumbstick/y", nullptr},
                           {InteractionProfiles::IndexController, "thumbstick/y", nullptr},
+                          {InteractionProfiles::FrameController, "thumbstick/y", nullptr},
                       });
             addAction("thumbstick_click",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
@@ -338,12 +362,14 @@ namespace {
                           {InteractionProfiles::MotionController, "thumbstick/click", nullptr},
                           {InteractionProfiles::TouchController, "thumbstick/click", nullptr},
                           {InteractionProfiles::IndexController, "thumbstick/click", nullptr},
+                          {InteractionProfiles::FrameController, "thumbstick/click", nullptr},
                       });
             addAction("thumbstick_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "thumbstick/touch", nullptr},
                           {InteractionProfiles::IndexController, "thumbstick/touch", nullptr},
+                          {InteractionProfiles::FrameController, "thumbstick/touch", nullptr},
                       });
             addAction("thumbrest_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
@@ -391,44 +417,92 @@ namespace {
                       {
                           {InteractionProfiles::TouchController, "a/click", UserHandPath[xr::Side::Right]},
                           {InteractionProfiles::IndexController, "a/click", nullptr},
+                          {InteractionProfiles::FrameController, "a/click", UserHandPath[xr::Side::Right]},
                       });
             addAction("a_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "a/touch", UserHandPath[xr::Side::Right]},
                           {InteractionProfiles::IndexController, "a/touch", nullptr},
+                          {InteractionProfiles::FrameController, "a/touch", UserHandPath[xr::Side::Right]},
                       });
             addAction("b",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "b/click", UserHandPath[xr::Side::Right]},
                           {InteractionProfiles::IndexController, "b/click", nullptr},
+                          {InteractionProfiles::FrameController, "b/click", UserHandPath[xr::Side::Right]},
                       });
             addAction("b_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "b/touch", UserHandPath[xr::Side::Right]},
                           {InteractionProfiles::IndexController, "b/touch", nullptr},
+                          {InteractionProfiles::FrameController, "b/touch", UserHandPath[xr::Side::Right]},
                       });
             addAction("x",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "x/click", UserHandPath[xr::Side::Left]},
+                          {InteractionProfiles::FrameController, "x/click", UserHandPath[xr::Side::Right]},
                       });
             addAction("x_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "x/touch", UserHandPath[xr::Side::Left]},
+                          {InteractionProfiles::FrameController, "x/touch", UserHandPath[xr::Side::Right]},
                       });
             addAction("y",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "y/click", UserHandPath[xr::Side::Left]},
+                          {InteractionProfiles::FrameController, "y/click", UserHandPath[xr::Side::Right]},
                       });
             addAction("y_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::TouchController, "y/touch", UserHandPath[xr::Side::Left]},
+                          {InteractionProfiles::FrameController, "y/touch", UserHandPath[xr::Side::Right]},
+                      });
+            addAction("dpad_up",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_up/click", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_up_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_up/touch", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_down",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_down/click", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_down_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_down/touch", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_left",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_left/click", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_left_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_left/touch", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_right",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_right/click", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("dpad_right_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "dpad_right/touch", UserHandPath[xr::Side::Left]},
                       });
             addAction("menu",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
@@ -438,6 +512,22 @@ namespace {
                           {InteractionProfiles::TouchController, "menu/click", UserHandPath[xr::Side::Left]},
                           {InteractionProfiles::ViveController, "menu/click", nullptr},
                           {InteractionProfiles::ViveTracker, "menu/click", nullptr},
+                          {InteractionProfiles::FrameController, "menu/click", UserHandPath[xr::Side::Right]},
+                      });
+            addAction("menu_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "menu/touch", UserHandPath[xr::Side::Right]},
+                      });
+            addAction("view",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "view/click", UserHandPath[xr::Side::Left]},
+                      });
+            addAction("view_touch",
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
+                      {
+                          {InteractionProfiles::FrameController, "view/touch", UserHandPath[xr::Side::Left]},
                       });
             addAction("system",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
@@ -445,12 +535,14 @@ namespace {
                           {InteractionProfiles::TouchController, "system/click", UserHandPath[xr::Side::Right]},
                           {InteractionProfiles::ViveController, "system/click", nullptr},
                           {InteractionProfiles::IndexController, "system/click", nullptr},
+                          {InteractionProfiles::FrameController, "system/click", nullptr},
                           {InteractionProfiles::ViveTracker, "system/click", nullptr},
                       });
             addAction("system_touch",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::IndexController, "system/touch", nullptr},
+                          {InteractionProfiles::FrameController, "system/touch", nullptr},
                       });
 
             for (auto side : {xr::Side::Left, xr::Side::Right}) {
@@ -462,6 +554,7 @@ namespace {
                               {InteractionProfiles::TouchController, "aim/pose", UserHandPath[side]},
                               {InteractionProfiles::ViveController, "aim/pose", UserHandPath[side]},
                               {InteractionProfiles::IndexController, "aim/pose", UserHandPath[side]},
+                              {InteractionProfiles::FrameController, "aim/pose", UserHandPath[side]},
                           });
 
                 addAction(gripPoseActionName[side],
@@ -472,6 +565,7 @@ namespace {
                               {InteractionProfiles::TouchController, "grip/pose", UserHandPath[side]},
                               {InteractionProfiles::ViveController, "grip/pose", UserHandPath[side]},
                               {InteractionProfiles::IndexController, "grip/pose", UserHandPath[side]},
+                              {InteractionProfiles::FrameController, "grip/pose", UserHandPath[side]},
                           });
 
                 if (context.Extensions.SupportsPalmPose) {
@@ -545,6 +639,11 @@ namespace {
                                                                 suggestedBindings[InteractionProfiles::ViveController]);
                 actionContext.SuggestInteractionProfileBindings(InteractionProfiles::IndexController,
                                                                 suggestedBindings[InteractionProfiles::IndexController]);
+                // The Frame controller profile is only valid when its extension is enabled.
+                if (extensions.SupportsValveFrameController) {
+                    actionContext.SuggestInteractionProfileBindings(InteractionProfiles::FrameController,
+                                                                    suggestedBindings[InteractionProfiles::FrameController]);
+                }
             } else {
                 std::map<std::string, std::vector<sample::ActionContext::ActionBinding>> suggestedBindings;
                 for (const auto& actionInfo : actions) {
