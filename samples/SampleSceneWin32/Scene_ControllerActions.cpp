@@ -703,12 +703,9 @@ namespace {
                     ComponentData component{actionInfo};
                     component.text = it->componetPath;
 
+                    // The placement along the text is set once the text is laid out (see below).
                     component.placementObject = engine::CreateObject();
                     component.placementObject->SetParent(controllerData.gripRoot);
-                    const float x = side == xr::Side::Left ? -0.1f : 0.1f;
-                    const float y = 0.0f;
-                    const float z = -0.073f + controllerData.components.size() * (0.0096f * 1.47f);
-                    component.placementObject->Pose() = xr::math::Pose::Translation({x, y, z});
 
                     component.valueObject = engine::CreateCube(context.PbrResources, {1, 1, 1}, Pbr::RGBA::White);
                     component.valueObject->SetParent(component.placementObject);
@@ -756,9 +753,12 @@ namespace {
                 std::string controllerLocalizedString =
                     GetControllerString(context.Session.Handle, controllerData.components[0].actionInfo.action);
                 fmt::format_to(fmt::appender(buffer), "{}\n{}\n", controllerData.interactionProfileName, controllerLocalizedString);
+                std::vector<size_t> componentLabelOffsets;
                 if (hasInteractionProfile) {
                     for (const auto& component : controllerData.components) {
                         std::string componentString = GetComponentString(context.Session.Handle, component.actionInfo.action);
+                        // Remember where the label starts (after the blank line), to align the value bar with it.
+                        componentLabelOffsets.push_back(buffer.size() + 1);
                         fmt::format_to(fmt::appender(buffer), "\n{}:\n{}\n", component.text, componentString);
                         scene.AddObject(component.placementObject);
                         scene.AddObject(component.valueObject);
@@ -768,32 +768,63 @@ namespace {
 
                 // Draw text object for the new interaction profile and components
                 controllerData.text = fmt::to_string(buffer);
-                controllerData.textObject = scene.AddObject(CreateTextObject(context, controllerData.side, controllerData.text));
+                std::vector<float> labelPositions;
+                controllerData.textObject = scene.AddObject(
+                    CreateTextObject(context, controllerData.side, controllerData.text, componentLabelOffsets, labelPositions));
                 controllerData.textObject->SetParent(controllerData.gripRoot);
                 const float offset = controllerData.side == xr::Side::Left ? -0.05f : 0.05f;
+                constexpr float textScale = 0.1f;
                 controllerData.textObject->Pose() = {{-0.707f, 0, 0, 0.707f}, {offset, -0.01f, 0}};
-                controllerData.textObject->Scale() = {0.1f, 0.1f, 0.1f};
+                controllerData.textObject->Scale() = {textScale, textScale, textScale};
+
+                // Place each value bar at the outer edge of the text, level with its label.
+                const XrPosef& textPose = controllerData.textObject->Pose();
+                for (size_t i = 0; i < labelPositions.size() && i < controllerData.components.size(); i++) {
+                    XrVector3f labelPosition;
+                    xr::math::StoreXrVector3(&labelPosition,
+                                             DirectX::XMVector3Rotate(DirectX::XMVectorSet(0, labelPositions[i] * textScale, 0, 0),
+                                                                      xr::math::LoadXrQuaternion(textPose.orientation)));
+                    const float x = side == xr::Side::Left ? -0.1f : 0.1f;
+                    const float y = 0.0f;
+                    const float z = textPose.position.z + labelPosition.z;
+                    controllerData.components[i].placementObject->Pose() = xr::math::Pose::Translation({x, y, z});
+                }
             }
         }
 
-        static std::shared_ptr<engine::Object> CreateTextObject(engine::Context& context, uint32_t side, std::string_view text) {
-            constexpr uint32_t width = 480, height = 2000;
-            engine::TextTextureInfo textInfo{width, height}; // pixels
+        // Creates the quad (1 unit wide) showing the text, sized to fit the whole text. For each of labelOffsets (UTF-8 byte
+        // offsets in text), returns in labelPositions the vertical position in the quad of the center of the line containing
+        // it.
+        static std::shared_ptr<engine::Object> CreateTextObject(engine::Context& context,
+                                                                uint32_t side,
+                                                                const std::string& text,
+                                                                const std::vector<size_t>& labelOffsets,
+                                                                std::vector<float>& labelPositions) {
+            constexpr uint32_t width = 480, maxHeight = 16384; // pixels
+            engine::TextTextureInfo textInfo{width, maxHeight};
             textInfo.FontSize = 18;
             textInfo.Foreground = Pbr::RGBA::White;
             textInfo.Background = Pbr::FromSRGB(Colors::DarkSlateGray);
             textInfo.Margin = 5; // pixels
             textInfo.TextAlignment = side == xr::Side::Left ? DWRITE_TEXT_ALIGNMENT_LEADING : DWRITE_TEXT_ALIGNMENT_TRAILING;
+            // Near alignment keeps the line positions independent of the texture height.
             textInfo.ParagraphAlignment = DWRITE_PARAGRAPH_ALIGNMENT_NEAR;
 
+            const engine::TextLayoutMetrics metrics = engine::MeasureText(textInfo, text.c_str(), labelOffsets);
+            textInfo.Height = std::clamp((uint32_t)std::ceil(metrics.Height), 1u, maxHeight);
+
             auto textTexture = std::make_unique<engine::TextTexture>(context, textInfo);
-            textTexture->Draw(text.data());
+            textTexture->Draw(text.c_str());
             const auto& material = textTexture->CreatePbrMaterial(context.PbrResources);
             // Disable alpha blending because this text box set a background color
             material->SetAlphaBlended(false);
 
-            // The new quad always have width of 1 meter
-            const float quadHeight = float(height) / float(width);
+            // The new quad always have width of 1 meter, and the top of the texture is at +Y.
+            const float quadHeight = float(textInfo.Height) / float(width);
+            labelPositions.clear();
+            for (const float lineCenter : metrics.LineCenters) {
+                labelPositions.push_back(quadHeight / 2 - lineCenter / float(width));
+            }
             return engine::CreateQuad(context.PbrResources, {1, quadHeight}, material);
         }
 

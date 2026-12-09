@@ -29,6 +29,18 @@ namespace engine {
         DWRITE_PARAGRAPH_ALIGNMENT ParagraphAlignment = DWRITE_PARAGRAPH_ALIGNMENT_CENTER;
     };
 
+    struct TextLayoutMetrics {
+        // Height in pixels needed to draw the whole text, including the margins.
+        float Height;
+        // For each requested offset, vertical center in pixels (from the top of the texture) of the line containing it.
+        std::vector<float> LineCenters;
+    };
+
+    // Measures text laid out the way TextTexture::Draw() lays it out with the same TextTextureInfo.
+    // Offsets are UTF-8 byte offsets into text. The line positions do not depend on the height of the texture when
+    // ParagraphAlignment is DWRITE_PARAGRAPH_ALIGNMENT_NEAR.
+    TextLayoutMetrics MeasureText(const TextTextureInfo& textInfo, const char* text, const std::vector<size_t>& offsets);
+
     // Manages a texture which can be drawn to.
     class TextTexture {
     public:

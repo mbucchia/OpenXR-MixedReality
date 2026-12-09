@@ -7,6 +7,64 @@
 
 namespace {
     constexpr DXGI_FORMAT TextFormat = DXGI_FORMAT_B8G8R8A8_UNORM;
+
+    winrt::com_ptr<IDWriteTextFormat> CreateTextFormat(IDWriteFactory* dwriteFactory, const engine::TextTextureInfo& textInfo) {
+        winrt::com_ptr<IDWriteTextFormat> textFormat;
+        CHECK_HRCMD(dwriteFactory->CreateTextFormat(textInfo.FontName,
+                                                    nullptr,
+                                                    DWRITE_FONT_WEIGHT_NORMAL,
+                                                    DWRITE_FONT_STYLE_NORMAL,
+                                                    DWRITE_FONT_STRETCH_NORMAL,
+                                                    textInfo.FontSize,
+                                                    L"en-US",
+                                                    textFormat.put()));
+        CHECK_HRCMD(textFormat->SetTextAlignment(textInfo.TextAlignment));
+        CHECK_HRCMD(textFormat->SetParagraphAlignment(textInfo.ParagraphAlignment));
+        return textFormat;
+    }
+
+    // The text is laid out in the texture minus the margin on each side.
+    winrt::com_ptr<IDWriteTextLayout> CreateTextLayout(IDWriteFactory* dwriteFactory,
+                                                       IDWriteTextFormat* textFormat,
+                                                       const engine::TextTextureInfo& textInfo,
+                                                       const std::wstring& wtext) {
+        winrt::com_ptr<IDWriteTextLayout> textLayout;
+        CHECK_HRCMD(dwriteFactory->CreateTextLayout(wtext.c_str(),
+                                                    (UINT32)wtext.size(),
+                                                    textFormat,
+                                                    std::max(0.f, textInfo.Width - textInfo.Margin * 2),
+                                                    std::max(0.f, textInfo.Height - textInfo.Margin * 2),
+                                                    textLayout.put()));
+        return textLayout;
+    }
+} // namespace
+
+engine::TextLayoutMetrics engine::MeasureText(const TextTextureInfo& textInfo, const char* text, const std::vector<size_t>& offsets) {
+    winrt::com_ptr<IDWriteFactory> dwriteFactory;
+    CHECK_HRCMD(DWriteCreateFactory(
+        DWRITE_FACTORY_TYPE_SHARED, winrt::guid_of<IDWriteFactory>(), reinterpret_cast<IUnknown**>(dwriteFactory.put_void())));
+    const winrt::com_ptr<IDWriteTextFormat> textFormat = CreateTextFormat(dwriteFactory.get(), textInfo);
+
+    const std::string utf8Text = text ? text : "";
+    const winrt::com_ptr<IDWriteTextLayout> textLayout =
+        CreateTextLayout(dwriteFactory.get(), textFormat.get(), textInfo, xr::utf8_to_wide(utf8Text));
+
+    DWRITE_TEXT_METRICS textMetrics{};
+    CHECK_HRCMD(textLayout->GetMetrics(&textMetrics));
+
+    TextLayoutMetrics metrics{};
+    metrics.Height = textMetrics.top + textMetrics.height + textInfo.Margin * 2;
+    for (const size_t offset : offsets) {
+        // DirectWrite positions are in UTF-16 code units.
+        const UINT32 position = (UINT32)xr::utf8_to_wide(utf8Text.substr(0, std::min(offset, utf8Text.size()))).size();
+
+        FLOAT x, y;
+        DWRITE_HIT_TEST_METRICS hitTestMetrics{};
+        CHECK_HRCMD(textLayout->HitTestTextPosition(position, FALSE, &x, &y, &hitTestMetrics));
+        metrics.LineCenters.push_back(textInfo.Margin + hitTestMetrics.top + hitTestMetrics.height / 2);
+    }
+
+    return metrics;
 }
 
 engine::TextTexture::TextTexture(Context& context, TextTextureInfo textInfo)
@@ -26,16 +84,7 @@ engine::TextTexture::TextTexture(Context& context, TextTextureInfo textInfo)
         //
         // Create text format.
         //
-        CHECK_HRCMD(m_dwriteFactory->CreateTextFormat(m_textInfo.FontName,
-                                                      nullptr,
-                                                      DWRITE_FONT_WEIGHT_NORMAL,
-                                                      DWRITE_FONT_STYLE_NORMAL,
-                                                      DWRITE_FONT_STRETCH_NORMAL,
-                                                      m_textInfo.FontSize,
-                                                      L"en-US",
-                                                      m_textFormat.put()));
-        CHECK_HRCMD(m_textFormat->SetTextAlignment(m_textInfo.TextAlignment));
-        CHECK_HRCMD(m_textFormat->SetParagraphAlignment(m_textInfo.ParagraphAlignment));
+        m_textFormat = CreateTextFormat(m_dwriteFactory.get(), m_textInfo);
 
         CHECK_HRCMD(m_d2dFactory->CreateDrawingStateBlock(m_stateBlock.put()));
     }
@@ -77,7 +126,6 @@ void engine::TextTexture::Draw(const char* text) {
     if (m_d2dContext) {
         m_d2dContext->SaveDrawingState(m_stateBlock.get());
 
-        const D2D1_SIZE_F renderTargetSize = m_d2dContext->GetSize();
         m_d2dContext->BeginDraw();
 
         const auto& background = m_textInfo.Background;
@@ -85,16 +133,10 @@ void engine::TextTexture::Draw(const char* text) {
 
         const UINT32 textLength = text ? static_cast<UINT32>(strlen(text)) : 0;
         if (textLength > 0) {
-            const auto& margin = m_textInfo.Margin;
-            std::wstring wtext = xr::utf8_to_wide(text);
-            m_d2dContext->DrawText(wtext.c_str(),
-                                   (UINT32)wtext.size(),
-                                   m_textFormat.get(),
-                                   D2D1::RectF(m_textInfo.Margin,
-                                               m_textInfo.Margin,
-                                               renderTargetSize.width - m_textInfo.Margin * 2,
-                                               renderTargetSize.height - m_textInfo.Margin * 2),
-                                   m_brush.get());
+            // Use the same layout as MeasureText().
+            const winrt::com_ptr<IDWriteTextLayout> textLayout =
+                CreateTextLayout(m_dwriteFactory.get(), m_textFormat.get(), m_textInfo, xr::utf8_to_wide(text));
+            m_d2dContext->DrawTextLayout(D2D1::Point2F(m_textInfo.Margin, m_textInfo.Margin), textLayout.get(), m_brush.get());
         }
 
         m_d2dContext->EndDraw();
