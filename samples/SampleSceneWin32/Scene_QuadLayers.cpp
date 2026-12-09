@@ -91,7 +91,7 @@ namespace {
             auto checkerBoard = CreateCheckerboard(device.get(), m_staticCheckboardImageSize, m_staticCheckboardImageSize, 32, 32);
 
             m_staticCheckboardSwapchain = sample::dx::CreateSwapchainD3D11(m_context.Session.Handle,
-                                                                           DXGI_FORMAT_R8G8B8A8_UNORM,
+                                                                           DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
                                                                            m_staticCheckboardImageSize,
                                                                            m_staticCheckboardImageSize,
                                                                            /*arrayLength*/ 1,
@@ -124,7 +124,7 @@ namespace {
                                                           D3D11_CPU_ACCESS_WRITE);
 
             m_dynamicCheckboardSwapchain = sample::dx::CreateSwapchainD3D11(m_context.Session.Handle,
-                                                                            DXGI_FORMAT_R8G8B8A8_UNORM,
+                                                                            DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
                                                                             m_dynamicCheckboardImageSize,
                                                                             m_dynamicCheckboardImageSize,
                                                                             /*arrayLength*/ 1,
