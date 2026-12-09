@@ -333,7 +333,7 @@ namespace {
                           {InteractionProfiles::IndexController, "thumbstick/y", nullptr},
                       });
             addAction("thumbstick_click",
-                      XR_ACTION_TYPE_FLOAT_INPUT,
+                      XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::MotionController, "thumbstick/click", nullptr},
                           {InteractionProfiles::TouchController, "thumbstick/click", nullptr},
