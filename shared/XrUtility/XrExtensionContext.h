@@ -28,6 +28,10 @@ namespace xr {
         bool SupportsValveFrameController{false};
         bool SupportsBatteryStateDisplay{false};
         bool SupportsUserPresence{false};
+        bool SupportsDisplayRefreshRate{false};
+        bool SupportsRecommendedLayerResolution{false};
+        bool SupportsPerformanceMetrics{false};
+        bool SupportsViewConfigurationViewsChange{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -74,6 +78,10 @@ namespace xr {
         extensions.SupportsValveFrameController = extensions.IsEnabled(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
         extensions.SupportsBatteryStateDisplay = extensions.IsEnabled(XR_EXT_INTERACTION_PROFILE_BATTERY_STATE_DISPLAY_EXTENSION_NAME);
         extensions.SupportsUserPresence = extensions.IsEnabled(XR_EXT_USER_PRESENCE_EXTENSION_NAME);
+        extensions.SupportsDisplayRefreshRate = extensions.IsEnabled(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME);
+        extensions.SupportsRecommendedLayerResolution = extensions.IsEnabled(XR_META_RECOMMENDED_LAYER_RESOLUTION_EXTENSION_NAME);
+        extensions.SupportsPerformanceMetrics = extensions.IsEnabled(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
+        extensions.SupportsViewConfigurationViewsChange = extensions.IsEnabled(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
 
         return extensions;
     }

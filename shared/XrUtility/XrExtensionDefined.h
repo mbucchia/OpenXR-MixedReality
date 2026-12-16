@@ -52,3 +52,21 @@
 #else
 #define XR_HTCX_vive_tracker_interaction_DEFINED(_, defined, undefined) _(undefined)
 #endif
+
+#ifdef XR_FB_display_refresh_rate
+#define XR_FB_display_refresh_rate_DEFINED(_, defined, undefined) _(defined)
+#else
+#define XR_FB_display_refresh_rate_DEFINED(_, defined, undefined) _(undefined)
+#endif
+
+#ifdef XR_META_recommended_layer_resolution
+#define XR_META_recommended_layer_resolution_DEFINED(_, defined, undefined) _(defined)
+#else
+#define XR_META_recommended_layer_resolution_DEFINED(_, defined, undefined) _(undefined)
+#endif
+
+#ifdef XR_META_performance_metrics
+#define XR_META_performance_metrics_DEFINED(_, defined, undefined) _(defined)
+#else
+#define XR_META_performance_metrics_DEFINED(_, defined, undefined) _(undefined)
+#endif

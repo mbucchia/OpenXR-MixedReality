@@ -13,7 +13,7 @@ std::unique_ptr<engine::Scene> TryCreateAnimationScene(engine::Context& context)
 std::unique_ptr<engine::Scene> TryCreateVisibilityMaskScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreateControllerActionsScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreateHandTrackingScene(engine::Context& context);
-std::unique_ptr<engine::Scene> TryCreateTrackingStateScene(engine::Context& context);
+std::unique_ptr<engine::Scene> TryCreateTrackingStateScene(engine::Context& context, engine::ProjectionLayers& projectionLayers);
 std::unique_ptr<engine::Scene> TryCreateQuadLayerScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreateEyeGazeInteractionScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreateProjectionConfigScene(engine::Context& context, engine::ProjectionLayers& projectionLayers);
@@ -60,6 +60,10 @@ void EnterVR() {
         appConfig.RequestedExtensions.push_back(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_INTERACTION_PROFILE_BATTERY_STATE_DISPLAY_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_USER_PRESENCE_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_META_RECOMMENDED_LAYER_RESOLUTION_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
 
         // NOTE: Uncomment a filter below to test specific action binding of given profile.
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/microsoft/motion_controller");
@@ -90,7 +94,7 @@ void EnterVR() {
         addScene(false, TryCreateVisibilityMaskScene(app->Context()));
         addScene(true, TryCreateControllerActionsScene(app->Context()));
         addScene(true, TryCreateHandTrackingScene(app->Context()));
-        addScene(false, TryCreateTrackingStateScene(app->Context()));
+        addScene(false, TryCreateTrackingStateScene(app->Context(), app->ProjectionLayers()));
         addScene(false, TryCreateQuadLayerScene(app->Context()));
         addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
 

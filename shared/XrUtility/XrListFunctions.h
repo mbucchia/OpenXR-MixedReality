@@ -71,5 +71,8 @@
     XR_KHR_D3D12_enable_DEFINED(XR_LIST_FUNCTIONS_XR_KHR_D3D12_enable, _, __)                                                       \
     XR_KHR_visibility_mask_DEFINED(XR_LIST_FUNCTIONS_XR_KHR_visibility_mask, _, __)                                                 \
     XR_EXT_hand_tracking_DEFINED(XR_LIST_FUNCTIONS_XR_EXT_hand_tracking, _, __)                                                     \
-    XR_HTCX_vive_tracker_interaction_DEFINED(XR_LIST_FUNCTIONS_XR_HTCX_vive_tracker_interaction, _, __)
+    XR_HTCX_vive_tracker_interaction_DEFINED(XR_LIST_FUNCTIONS_XR_HTCX_vive_tracker_interaction, _, __)                             \
+    XR_FB_display_refresh_rate_DEFINED(XR_LIST_FUNCTIONS_XR_FB_display_refresh_rate, _, __)                                         \
+    XR_META_recommended_layer_resolution_DEFINED(XR_LIST_FUNCTIONS_XR_META_recommended_layer_resolution, _, __)                     \
+    XR_META_performance_metrics_DEFINED(XR_LIST_FUNCTIONS_XR_META_performance_metrics, _, __)
 // clang-format on

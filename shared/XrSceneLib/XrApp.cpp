@@ -129,6 +129,10 @@ namespace {
         engine::ProjectionLayers m_projectionLayers;
         std::unordered_map<XrViewConfigurationType, xr::ViewConfigurationState> m_viewConfigStates;
 
+        // Filled by the event loop and applied on the render thread, which owns the view configuration views.
+        std::mutex m_viewConfigViewsChangedMutex;
+        std::vector<XrViewConfigurationType> m_viewConfigViewsChanged;
+
         std::mutex m_secondaryViewConfigActiveMutex;
         std::vector<XrSecondaryViewConfigurationStateMSFT> m_secondaryViewConfigurationsState;
 
@@ -441,6 +445,13 @@ namespace {
                 }
             }
 
+            if (auto* viewsChanged = xr::event_cast<XrEventDataViewConfigurationViewsChangedEXT>(&eventData)) {
+                if (viewsChanged->systemId == Context().System.Id && m_viewConfigStates.count(viewsChanged->viewConfigurationType)) {
+                    std::scoped_lock lock(m_viewConfigViewsChangedMutex);
+                    m_viewConfigViewsChanged.push_back(viewsChanged->viewConfigurationType);
+                }
+            }
+
             {
                 std::scoped_lock lock(m_sceneMutex);
                 for (const std::unique_ptr<engine::Scene>& scene : m_scenes) {
@@ -553,6 +564,18 @@ namespace {
             for (auto& state : m_secondaryViewConfigurationsState) {
                 SetSecondaryViewConfigurationActive(m_viewConfigStates.at(state.viewConfigurationType), state.active);
             }
+        }
+
+        std::vector<XrViewConfigurationType> changedViewConfigs;
+        {
+            std::scoped_lock lock(m_viewConfigViewsChangedMutex);
+            changedViewConfigs.swap(m_viewConfigViewsChanged);
+        }
+        for (XrViewConfigurationType viewConfigType : changedViewConfigs) {
+            xr::ViewConfigurationState& state = m_viewConfigStates.at(viewConfigType);
+            state.ViewConfigViews = xr::EnumerateViewConfigurationViews(Context().Instance.Handle, Context().System.Id, viewConfigType);
+            state.Views.resize(state.ViewConfigViews.size(), {XR_TYPE_VIEW});
+            m_projectionLayers.ForEachLayerWithLock([viewConfigType](auto&& layer) { layer.Config(viewConfigType).ForceReset = true; });
         }
 
         m_projectionLayers.ForEachLayerWithLock([this](auto&& layer) {
