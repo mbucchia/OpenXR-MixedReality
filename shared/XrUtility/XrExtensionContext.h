@@ -32,6 +32,7 @@ namespace xr {
         bool SupportsRecommendedLayerResolution{false};
         bool SupportsPerformanceMetrics{false};
         bool SupportsViewConfigurationViewsChange{false};
+        bool SupportsHandTrackingDataSource{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -82,6 +83,7 @@ namespace xr {
         extensions.SupportsRecommendedLayerResolution = extensions.IsEnabled(XR_META_RECOMMENDED_LAYER_RESOLUTION_EXTENSION_NAME);
         extensions.SupportsPerformanceMetrics = extensions.IsEnabled(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
         extensions.SupportsViewConfigurationViewsChange = extensions.IsEnabled(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
+        extensions.SupportsHandTrackingDataSource = extensions.IsEnabled(XR_EXT_HAND_TRACKING_DATA_SOURCE_EXTENSION_NAME);
 
         return extensions;
     }

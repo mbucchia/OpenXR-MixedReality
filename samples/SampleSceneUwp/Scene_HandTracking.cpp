@@ -3,6 +3,7 @@
 
 #include "pch.h"
 #include <XrSceneLib/PbrModelObject.h>
+#include <XrSceneLib/TextTexture.h>
 #include <XrSceneLib/Scene.h>
 
 using namespace DirectX;
@@ -20,6 +21,8 @@ namespace {
 
             m_motionRangeModeChangeAction = actionSet.CreateAction(
                 "motion_range_mode_change_action", "Motion Range Mode Change Action", XR_ACTION_TYPE_BOOLEAN_INPUT, {});
+            m_dataSourceModeChangeAction = actionSet.CreateAction(
+                "data_source_mode_change_action", "Data Source Mode Change Action", XR_ACTION_TYPE_BOOLEAN_INPUT, {});
 
             ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/khr/simple_controller",
                                                               {
@@ -30,16 +33,15 @@ namespace {
             ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/oculus/touch_controller",
                                                               {
                                                                   {m_motionRangeModeChangeAction, "/user/hand/left/input/x/click"},
+                                                                  {m_dataSourceModeChangeAction, "/user/hand/right/input/a/click"},
                                                               });
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {
                                                                         {m_motionRangeModeChangeAction, "/user/hand/right/input/x/click"},
+                                                                        {m_dataSourceModeChangeAction, "/user/hand/right/input/a/click"},
                                                                   });
             }
-
-            const std::tuple<XrHandEXT, HandData&> hands[] = {{XrHandEXT::XR_HAND_LEFT_EXT, m_leftHandData},
-                                                              {XrHandEXT::XR_HAND_RIGHT_EXT, m_rightHandData}};
 
             m_jointMaterial = Pbr::Material::CreateFlat(m_context.PbrResources, Pbr::RGBA::White, 0.85f, 0.01f);
 
@@ -60,16 +62,15 @@ namespace {
                 handData.JointModel->SetVisible(false);
             };
 
-            // For each hand, initialize the joint objects and corresponding space.
-            for (const auto& [hand, handData] : hands) {
-                XrHandTrackerCreateInfoEXT createInfo{XR_TYPE_HAND_TRACKER_CREATE_INFO_EXT};
-                createInfo.hand = hand;
-                createInfo.handJointSet = XR_HAND_JOINT_SET_DEFAULT_EXT;
-                CHECK_XRCMD(
-                    xrCreateHandTrackerEXT(m_context.Session.Handle, &createInfo, handData.TrackerHandle.Put(xrDestroyHandTrackerEXT)));
+            createJointObjects(m_leftHandData);
+            createJointObjects(m_rightHandData);
+            CreateHandTrackers();
 
-                createJointObjects(handData);
-            }
+            m_statusText = std::make_unique<engine::TextTexture>(m_context, GetTextInfo());
+            const auto material = m_statusText->CreatePbrMaterial(m_context.PbrResources);
+            // Low and close so it stays readable without covering the hands or other scenes.
+            m_statusObject = AddObject(engine::CreateQuad(m_context.PbrResources, {0.3f, 0.15f}, material));
+            m_statusObject->Pose() = Pose::Translation({0, -0.4f, -0.7f});
 
             // Set a clap detector that will toggle the display mode.
             m_clapDetector = std::make_unique<StateChangeDetector>(
@@ -99,6 +100,23 @@ namespace {
             if (isMotionRangeModeChangeButtonPressed) {
                 m_motionRangeMode = (MotionRangeMode)(((uint32_t)m_motionRangeMode + 1) % (uint32_t)MotionRangeMode::Count);
             }
+
+            getInfo.action = m_dataSourceModeChangeAction;
+            CHECK_XRCMD(xrGetActionStateBoolean(m_context.Session.Handle, &getInfo, &state));
+            const bool isDataSourceModeChangeButtonPressed = state.isActive && state.changedSinceLastSync && state.currentState;
+            if (isDataSourceModeChangeButtonPressed && m_context.Extensions.SupportsHandTrackingDataSource) {
+                m_dataSourceMode = (DataSourceMode)(((uint32_t)m_dataSourceMode + 1) % (uint32_t)DataSourceMode::Count);
+                CreateHandTrackers();
+            }
+
+            fmt::memory_buffer status;
+            fmt::format_to(fmt::appender(status), "Motion range (X): {}\n", ToString(m_motionRangeMode));
+            if (m_context.Extensions.SupportsHandTrackingDataSource) {
+                fmt::format_to(fmt::appender(status), "Data source (A): {}\n", ToString(m_dataSourceMode));
+            } else {
+                fmt::format_to(fmt::appender(status), "Data source: extension not enabled\n");
+            }
+
             for (HandData& handData : {std::ref(m_leftHandData), std::ref(m_rightHandData)}) {
                 XrHandJointsMotionRangeInfoEXT motionRangeInfo{XR_TYPE_HAND_JOINTS_MOTION_RANGE_INFO_EXT};
                 motionRangeInfo.handJointsMotionRange = m_motionRangeMode == MotionRangeMode::Unobstructed
@@ -111,7 +129,22 @@ namespace {
                 XrHandJointLocationsEXT locations{XR_TYPE_HAND_JOINT_LOCATIONS_EXT};
                 locations.jointCount = (uint32_t)handData.JointLocations.size();
                 locations.jointLocations = handData.JointLocations.data();
+                XrHandTrackingDataSourceStateEXT dataSourceState{XR_TYPE_HAND_TRACKING_DATA_SOURCE_STATE_EXT};
+                if (m_context.Extensions.SupportsHandTrackingDataSource) {
+                    xr::InsertExtensionStruct(locations, dataSourceState);
+                }
                 CHECK_XRCMD(xrLocateHandJointsEXT(handData.TrackerHandle.Get(), &locateInfo, &locations));
+
+                const char* handName = &handData == &m_leftHandData ? "Left" : "Right";
+                if (m_context.Extensions.SupportsHandTrackingDataSource) {
+                    fmt::format_to(fmt::appender(status),
+                                   "{}: active={} source={}\n",
+                                   handName,
+                                   dataSourceState.isActive ? 1 : 0,
+                                   dataSourceState.isActive ? ToString(dataSourceState.dataSource) : "-");
+                } else {
+                    fmt::format_to(fmt::appender(status), "{}: isActive={}\n", handName, locations.isActive ? 1 : 0);
+                }
 
                 bool jointsVisible = m_mode == HandDisplayMode::Joints;
 
@@ -124,6 +157,50 @@ namespace {
 
             // Detect hand clap to toggle hand display mode.
             m_clapDetector->Update(frameTime.PredictedDisplayTime);
+
+            const std::string statusText = fmt::to_string(status);
+            if (statusText != m_statusString) {
+                m_statusString = statusText;
+                m_statusText->Draw(m_statusString.c_str());
+                m_statusObject->GetModel()->GetPrimitive(0).SetMaterial(m_statusText->CreatePbrMaterial(m_context.PbrResources));
+            }
+        }
+
+        // The data source is fixed at tracker creation, so changing it requires recreating the trackers.
+        void CreateHandTrackers() {
+            std::vector<XrHandTrackingDataSourceEXT> dataSources;
+            if (m_dataSourceMode != DataSourceMode::Controller) {
+                dataSources.push_back(XR_HAND_TRACKING_DATA_SOURCE_UNOBSTRUCTED_EXT);
+            }
+            if (m_dataSourceMode != DataSourceMode::Unobstructed) {
+                dataSources.push_back(XR_HAND_TRACKING_DATA_SOURCE_CONTROLLER_EXT);
+            }
+            XrHandTrackingDataSourceInfoEXT dataSourceInfo{XR_TYPE_HAND_TRACKING_DATA_SOURCE_INFO_EXT};
+            dataSourceInfo.requestedDataSourceCount = (uint32_t)dataSources.size();
+            dataSourceInfo.requestedDataSources = dataSources.data();
+
+            for (const auto& [hand, handData] : {std::tuple<XrHandEXT, HandData&>{XR_HAND_LEFT_EXT, m_leftHandData},
+                                                 std::tuple<XrHandEXT, HandData&>{XR_HAND_RIGHT_EXT, m_rightHandData}}) {
+                XrHandTrackerCreateInfoEXT createInfo{XR_TYPE_HAND_TRACKER_CREATE_INFO_EXT};
+                createInfo.hand = hand;
+                createInfo.handJointSet = XR_HAND_JOINT_SET_DEFAULT_EXT;
+                if (m_context.Extensions.SupportsHandTrackingDataSource) {
+                    xr::InsertExtensionStruct(createInfo, dataSourceInfo);
+                }
+                CHECK_XRCMD(
+                    xrCreateHandTrackerEXT(m_context.Session.Handle, &createInfo, handData.TrackerHandle.Put(xrDestroyHandTrackerEXT)));
+            }
+        }
+
+        static engine::TextTextureInfo GetTextInfo() {
+            engine::TextTextureInfo textInfo(256, 128); // pixels
+            textInfo.Margin = 5;                        // pixels
+            textInfo.FontSize = 14.0f;                  // DPI
+            textInfo.Foreground = Pbr::RGBA::White;
+            textInfo.Background = Pbr::FromSRGB(DirectX::Colors::DarkSlateBlue);
+            textInfo.TextAlignment = DWRITE_TEXT_ALIGNMENT_LEADING;
+            textInfo.ParagraphAlignment = DWRITE_PARAGRAPH_ALIGNMENT_NEAR;
+            return textInfo;
         }
 
         struct HandData {
@@ -186,6 +263,42 @@ namespace {
         enum class MotionRangeMode { Unobstructed, Controller, Count };
         MotionRangeMode m_motionRangeMode{MotionRangeMode::Unobstructed};
         XrAction m_motionRangeModeChangeAction{XR_NULL_HANDLE};
+
+        enum class DataSourceMode { Both, Unobstructed, Controller, Count };
+        DataSourceMode m_dataSourceMode{DataSourceMode::Both};
+        XrAction m_dataSourceModeChangeAction{XR_NULL_HANDLE};
+
+        static const char* ToString(MotionRangeMode mode) {
+            return mode == MotionRangeMode::Unobstructed ? "unobstructed" : "conforming to controller";
+        }
+
+        static const char* ToString(DataSourceMode mode) {
+            switch (mode) {
+            case DataSourceMode::Both:
+                return "unobstructed + controller";
+            case DataSourceMode::Unobstructed:
+                return "unobstructed";
+            default:
+                return "controller";
+            }
+        }
+
+        static const char* ToString(XrHandTrackingDataSourceEXT dataSource) {
+            switch (dataSource) {
+            case XR_HAND_TRACKING_DATA_SOURCE_UNOBSTRUCTED_EXT:
+                return "unobstructed";
+            case XR_HAND_TRACKING_DATA_SOURCE_CONTROLLER_EXT:
+                return "controller";
+            case XR_HAND_TRACKING_DATA_SOURCE_UNOBSTRUCTED_WIDE_MOTION_META:
+                return "unobstructed wide motion";
+            default:
+                return "unknown";
+            }
+        }
+
+        std::unique_ptr<engine::TextTexture> m_statusText;
+        std::shared_ptr<engine::PbrModelObject> m_statusObject;
+        std::string m_statusString;
 
         std::shared_ptr<Pbr::Material> m_jointMaterial;
 
