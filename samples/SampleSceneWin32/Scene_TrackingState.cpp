@@ -4,6 +4,7 @@
 #include "pch.h"
 #include <XrUtility/XrToString.h>
 #include <XrUtility/XrSide.h>
+#include <XrUtility/XrString.h>
 #include <XrSceneLib/PbrModelObject.h>
 #include <XrSceneLib/TextTexture.h>
 #include <XrSceneLib/Scene.h>
@@ -55,12 +56,13 @@ namespace {
                 CHECK_XRCMD(xrCreateActionSpace(m_context.Session.Handle, &spaceCreateInfo, m_gripSpace[side].Put(xrDestroySpace)));
 
                 const float offset = side == xr::Side::Left ? -0.5f : 0.5f;
-                AddTextBlock(m_handTextBlock[side], Pose::Translation({offset, 0, -1.0f}), {0.4f, 0.3f}, {256, 256});
+                AddTextBlock(m_handTextBlock[side], Pose::Translation({offset, 0, -1.0f}), {0.4f, 0.4f}, {256, 256});
             }
 
             // Add text block for head/view reference space
             {
-                AddTextBlock(m_headTextBlock, Pose::Translation({0, 0, -1.2f}), {0.4f, 0.3f}, {256, 256});
+                AddTextBlock(m_headTextBlock, Pose::Translation({0, 0, -1.2f}), {0.4f, 0.4f}, {256, 256});
+                m_headPath = xr::StringToPath(m_context.Instance.Handle, "/user/head");
 
                 XrReferenceSpaceCreateInfo createInfo{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
                 createInfo.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_VIEW;
@@ -92,6 +94,7 @@ namespace {
                 CHECK_XRCMD(xrGetActionStatePose(m_context.Session.Handle, &getInfo, &poseState));
 
                 fmt::format_to(fmt::appender(buffer), "poseState.IsActive={}\n", poseState.isActive);
+                FormatBatteryState(buffer, getInfo.subactionPath);
                 UpdateTextBlock(m_handTextBlock[side], fmt::to_string(buffer).c_str());
             }
 
@@ -102,6 +105,7 @@ namespace {
                 fmt::memory_buffer buffer;
                 fmt::format_to(fmt::appender(buffer), "Head tracking\na.k.a VIEW reference space\n\n");
                 FormatTrackingState(buffer, location.locationFlags, velocity.velocityFlags);
+                FormatBatteryState(buffer, m_headPath);
                 UpdateTextBlock(m_headTextBlock, fmt::to_string(buffer).c_str());
             }
         }
@@ -125,6 +129,35 @@ namespace {
                            "Velocity Valid: lv={}, av={}\n",
                            TestBit(velocityFlags, XR_SPACE_VELOCITY_LINEAR_VALID_BIT),
                            TestBit(velocityFlags, XR_SPACE_VELOCITY_ANGULAR_VALID_BIT));
+        }
+
+        void FormatBatteryState(fmt::memory_buffer& buffer, XrPath topLevelUserPath) {
+            if (!m_context.Extensions.SupportsBatteryStateDisplay) {
+                fmt::format_to(fmt::appender(buffer), "\nBattery: extension not enabled\n");
+                return;
+            }
+
+            XrBatteryStateDisplayEXT battery{XR_TYPE_BATTERY_STATE_DISPLAY_EXT};
+            XrInteractionProfileState state{XR_TYPE_INTERACTION_PROFILE_STATE};
+            state.next = &battery;
+            // Not using CHECK_XRCMD so that runtime errors show up in the overlay instead of aborting.
+            const XrResult result = xrGetCurrentInteractionProfile(m_context.Session.Handle, topLevelUserPath, &state);
+            if (XR_FAILED(result)) {
+                fmt::format_to(fmt::appender(buffer), "\nBattery: {}\n", xr::ToCString(result));
+                return;
+            }
+            if (state.interactionProfile == XR_NULL_PATH) {
+                fmt::format_to(fmt::appender(buffer), "\nBattery: no interaction profile\n");
+                return;
+            }
+
+            fmt::format_to(fmt::appender(buffer),
+                           "\nBattery: valid={} chg={} plug={} nobat={}\n",
+                           TestBit(battery.stateFlags, XR_BATTERY_STATE_DISPLAY_STATE_VALID_BIT_EXT),
+                           TestBit(battery.stateFlags, XR_BATTERY_STATE_DISPLAY_STATE_CHARGING_BIT_EXT),
+                           TestBit(battery.stateFlags, XR_BATTERY_STATE_DISPLAY_STATE_PLUGGED_IN_BIT_EXT),
+                           TestBit(battery.stateFlags, XR_BATTERY_STATE_DISPLAY_STATE_NO_BATTERY_BIT_EXT));
+            fmt::format_to(fmt::appender(buffer), "Battery level: {:.0f}%\n", battery.batteryLevel * 100.0f);
         }
 
     private:
@@ -168,6 +201,7 @@ namespace {
 
     private:
         xr::SpaceHandle m_viewSpace;
+        XrPath m_headPath{XR_NULL_PATH};
         xr::SpaceHandle m_gripSpace[xr::Side::Count];
         XrAction m_gripSpaceAction{};
 
