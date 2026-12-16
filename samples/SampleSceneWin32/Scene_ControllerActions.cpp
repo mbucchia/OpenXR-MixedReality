@@ -577,6 +577,7 @@ namespace {
                                   {InteractionProfiles::TouchController, "palm_ext/pose", UserHandPath[side]},
                                   {InteractionProfiles::ViveController, "palm_ext/pose", UserHandPath[side]},
                                   {InteractionProfiles::IndexController, "palm_ext/pose", UserHandPath[side]},
+                                  {InteractionProfiles::FrameController, "palm_ext/pose", UserHandPath[side]},
                               });
                 }
             }
