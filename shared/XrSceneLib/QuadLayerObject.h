@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include "Object.h"
 #include "Context.h"
 
@@ -13,8 +15,17 @@ namespace engine {
         Overlay   // In front of all projection layers
     };
 
+    struct CylinderLayerParams {
+        float Radius;
+        float CentralAngle; // radians
+        float AspectRatio;  // width / height
+    };
+
     struct QuadLayerObject : public Object {
         XrSwapchainSubImage Image;
+
+        // When set, the layer is submitted as a cylinder (XR_KHR_composition_layer_cylinder) and the object's scale is ignored.
+        std::optional<CylinderLayerParams> Cylinder;
 
         XrSpace Space{XR_NULL_HANDLE};
         XrCompositionLayerFlags CompositionLayerFlags{};

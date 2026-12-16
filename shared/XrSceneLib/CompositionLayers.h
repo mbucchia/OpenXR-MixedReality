@@ -21,6 +21,13 @@ namespace engine {
             return m_quadLayers.back();
         }
 
+        XrCompositionLayerCylinderKHR& AddCylinderLayer() {
+            XrCompositionLayerCylinderKHR& cylinderLayer = m_cylinderLayers.emplace_back();
+            cylinderLayer.type = XR_TYPE_COMPOSITION_LAYER_CYLINDER_KHR;
+            m_compositionLayers.push_back(reinterpret_cast<const XrCompositionLayerBaseHeader*>(&cylinderLayer));
+            return m_cylinderLayers.back();
+        }
+
         XrCompositionLayerProjection& AddProjectionLayer(XrCompositionLayerFlags layerFlags) {
             XrCompositionLayerProjection& projectionLayer = m_projectionLayers.emplace_back();
             projectionLayer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION;
@@ -39,6 +46,7 @@ namespace engine {
 
     private:
         std::list<XrCompositionLayerQuad> m_quadLayers;
+        std::list<XrCompositionLayerCylinderKHR> m_cylinderLayers;
         std::list<XrCompositionLayerProjection> m_projectionLayers;
         std::vector<XrCompositionLayerBaseHeader const*> m_compositionLayers;
     };

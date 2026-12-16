@@ -33,6 +33,7 @@ namespace xr {
         bool SupportsPerformanceMetrics{false};
         bool SupportsViewConfigurationViewsChange{false};
         bool SupportsHandTrackingDataSource{false};
+        bool SupportsCylinderLayer{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -84,6 +85,7 @@ namespace xr {
         extensions.SupportsPerformanceMetrics = extensions.IsEnabled(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
         extensions.SupportsViewConfigurationViewsChange = extensions.IsEnabled(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
         extensions.SupportsHandTrackingDataSource = extensions.IsEnabled(XR_EXT_HAND_TRACKING_DATA_SOURCE_EXTENSION_NAME);
+        extensions.SupportsCylinderLayer = extensions.IsEnabled(XR_KHR_COMPOSITION_LAYER_CYLINDER_EXTENSION_NAME);
 
         return extensions;
     }

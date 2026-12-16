@@ -176,6 +176,13 @@ namespace {
                 m_stageQuad = AddQuadLayerObject(engine::CreateQuadLayerObject(m_stageSpace, staticImageData));
                 m_stageQuad->Scale() = {0.75f, 0.75f, 0.75f};
             }
+
+            if (m_context.Extensions.SupportsCylinderLayer) {
+                m_cylinder = AddQuadLayerObject(engine::CreateQuadLayerObject(m_context.AppSpace, staticImageData));
+                m_cylinder->Cylinder = engine::CylinderLayerParams{1.5f, XM_PI / 3, 1.0f};
+                // Centered on the user and turned to the left so it doesn't cover the stage quad straight ahead.
+                m_cylinder->Pose().orientation = xr::math::Quaternion::RotationAxisAngle({0, 1, 0}, XM_PI / 3);
+            }
         }
 
         ~QuadLayerScene() {
@@ -247,6 +254,7 @@ namespace {
         std::shared_ptr<engine::QuadLayerObject> m_viewQuad;
         XrSpace m_stageSpace{XR_NULL_HANDLE};
         std::shared_ptr<engine::QuadLayerObject> m_stageQuad;
+        std::shared_ptr<engine::QuadLayerObject> m_cylinder;
 
         const int32_t m_staticCheckboardImageSize = 512;
         sample::dx::SwapchainD3D11 m_staticCheckboardSwapchain;

@@ -15,6 +15,25 @@ std::shared_ptr<engine::QuadLayerObject> engine::CreateQuadLayerObject(XrSpace s
 }
 
 void engine::AppendQuadLayer(engine::CompositionLayers& layers, engine::QuadLayerObject* quad) {
+    if (quad->Cylinder) {
+        XMVECTOR scale, position, orientation;
+        if (!DirectX::XMMatrixDecompose(&scale, &orientation, &position, quad->WorldTransform())) {
+            throw std::runtime_error("Failed to decompose cylinder layer world transform");
+        }
+
+        XrCompositionLayerCylinderKHR& cylinderLayer = layers.AddCylinderLayer();
+        cylinderLayer.subImage = quad->Image;
+        cylinderLayer.space = quad->Space;
+        cylinderLayer.layerFlags = quad->CompositionLayerFlags;
+        cylinderLayer.eyeVisibility = quad->EyeVisibility;
+        xr::math::StoreXrQuaternion(&cylinderLayer.pose.orientation, orientation);
+        xr::math::StoreXrVector3(&cylinderLayer.pose.position, position);
+        cylinderLayer.radius = quad->Cylinder->Radius;
+        cylinderLayer.centralAngle = quad->Cylinder->CentralAngle;
+        cylinderLayer.aspectRatio = quad->Cylinder->AspectRatio;
+        return;
+    }
+
     XrCompositionLayerQuad& quadLayer = layers.AddQuadLayer();
     quadLayer.type = XR_TYPE_COMPOSITION_LAYER_QUAD;
     quadLayer.subImage = quad->Image;
