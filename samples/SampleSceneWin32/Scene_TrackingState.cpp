@@ -61,7 +61,7 @@ namespace {
 
             // Add text block for head/view reference space
             {
-                AddTextBlock(m_headTextBlock, Pose::Translation({0, 0, -1.2f}), {0.4f, 0.4f}, {256, 256});
+                AddTextBlock(m_headTextBlock, Pose::Translation({0, 0, -1.2f}), {0.4f, 0.5f}, {256, 256});
                 m_headPath = xr::StringToPath(m_context.Instance.Handle, "/user/head");
 
                 XrReferenceSpaceCreateInfo createInfo{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
@@ -103,10 +103,21 @@ namespace {
                 CHECK_XRCMD(xrLocateSpace(m_viewSpace.Get(), m_context.AppSpace, frameTime.PredictedDisplayTime, &location));
 
                 fmt::memory_buffer buffer;
-                fmt::format_to(fmt::appender(buffer), "Head tracking\na.k.a VIEW reference space\n\n");
+                fmt::format_to(fmt::appender(buffer), "Headset\n\n");
                 FormatTrackingState(buffer, location.locationFlags, velocity.velocityFlags);
                 FormatBatteryState(buffer, m_headPath);
+                FormatUserPresence(buffer);
                 UpdateTextBlock(m_headTextBlock, fmt::to_string(buffer).c_str());
+            }
+        }
+
+        // The session can emit this event while the scene is inactive, so it is tracked regardless of visibility.
+        void OnEvent(const XrEventDataBuffer& eventData) override {
+            if (auto* presenceChanged = xr::event_cast<XrEventDataUserPresenceChangedEXT>(&eventData)) {
+                if (presenceChanged->session == m_context.Session.Handle) {
+                    m_isUserPresent = presenceChanged->isUserPresent == XR_TRUE;
+                    m_userPresenceEventCount++;
+                }
             }
         }
 
@@ -160,6 +171,22 @@ namespace {
             fmt::format_to(fmt::appender(buffer), "Battery level: {:.0f}%\n", battery.batteryLevel * 100.0f);
         }
 
+        void FormatUserPresence(fmt::memory_buffer& buffer) {
+            if (!m_context.Extensions.SupportsUserPresence) {
+                fmt::format_to(fmt::appender(buffer), "\nUser presence: extension not enabled\n");
+                return;
+            }
+
+            fmt::format_to(fmt::appender(buffer),
+                           "\nUser presence: supported={}\n",
+                           m_context.System.UserPresenceProperties.supportsUserPresence ? 1 : 0);
+            if (m_userPresenceEventCount == 0) {
+                fmt::format_to(fmt::appender(buffer), "present=? (no event yet)\n");
+            } else {
+                fmt::format_to(fmt::appender(buffer), "present={} (events={})\n", m_isUserPresent ? 1 : 0, m_userPresenceEventCount);
+            }
+        }
+
     private:
         struct TextBlock {
             std::string Text;
@@ -202,6 +229,8 @@ namespace {
     private:
         xr::SpaceHandle m_viewSpace;
         XrPath m_headPath{XR_NULL_PATH};
+        bool m_isUserPresent{false};
+        uint32_t m_userPresenceEventCount{0};
         xr::SpaceHandle m_gripSpace[xr::Side::Count];
         XrAction m_gripSpaceAction{};
 

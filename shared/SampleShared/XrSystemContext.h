@@ -18,6 +18,7 @@ namespace sample {
         XrSystemHandTrackingPropertiesEXT HandTrackingProperties{XR_TYPE_SYSTEM_HAND_TRACKING_PROPERTIES_EXT};
         XrSystemHandTrackingMeshPropertiesMSFT HandMeshProperties{XR_TYPE_SYSTEM_HAND_TRACKING_MESH_PROPERTIES_MSFT};
         XrSystemEyeGazeInteractionPropertiesEXT EyeGazeInteractionProperties{XR_TYPE_SYSTEM_EYE_GAZE_INTERACTION_PROPERTIES_EXT};
+        XrSystemUserPresencePropertiesEXT UserPresenceProperties{XR_TYPE_SYSTEM_USER_PRESENCE_PROPERTIES_EXT};
 
         std::vector<XrViewConfigurationType> SupportedPrimaryViewConfigurationTypes;
         std::vector<XrViewConfigurationType> SupportedSecondaryViewConfigurationTypes;
@@ -48,6 +49,9 @@ namespace sample {
         }
         if (extensions.SupportsEyeGazeInteraction) {
             xr::InsertExtensionStruct(system.Properties, system.EyeGazeInteractionProperties);
+        }
+        if (extensions.SupportsUserPresence) {
+            xr::InsertExtensionStruct(system.Properties, system.UserPresenceProperties);
         }
         CHECK_XRCMD(xrGetSystemProperties(instance, system.Id, &system.Properties));
 

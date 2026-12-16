@@ -27,6 +27,7 @@ namespace xr {
         bool SupportsViveTrackers{false};
         bool SupportsValveFrameController{false};
         bool SupportsBatteryStateDisplay{false};
+        bool SupportsUserPresence{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -72,6 +73,7 @@ namespace xr {
         extensions.SupportsViveTrackers = extensions.IsEnabled(XR_HTCX_VIVE_TRACKER_INTERACTION_EXTENSION_NAME);
         extensions.SupportsValveFrameController = extensions.IsEnabled(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
         extensions.SupportsBatteryStateDisplay = extensions.IsEnabled(XR_EXT_INTERACTION_PROFILE_BATTERY_STATE_DISPLAY_EXTENSION_NAME);
+        extensions.SupportsUserPresence = extensions.IsEnabled(XR_EXT_USER_PRESENCE_EXTENSION_NAME);
 
         return extensions;
     }
