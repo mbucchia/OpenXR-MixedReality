@@ -39,6 +39,28 @@ namespace {
     struct VisibilityMaskScene : public engine::Scene {
         VisibilityMaskScene(engine::Context& context)
             : Scene(context) {
+            sample::ActionSet& actionSet = ActionContext().CreateActionSet("visibility_mask_scene_actions", "Visibility Mask Scene Actions");
+
+            m_visibilityMaskChangeAction = actionSet.CreateAction(
+                "visibility_mask_change_action", "Visibility Mask Change Action", XR_ACTION_TYPE_BOOLEAN_INPUT, {});
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/khr/simple_controller",
+                                                              {
+                                                                  {m_visibilityMaskChangeAction, "/user/hand/right/input/select/click"},
+                                                                  {m_visibilityMaskChangeAction, "/user/hand/left/input/select/click"},
+                                                              });
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/oculus/touch_controller",
+                                                              {
+                                                                  {m_visibilityMaskChangeAction, "/user/hand/left/input/y/click"},
+                                                              });
+            if (context.Extensions.SupportsValveFrameController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
+                                                                  {
+                                                                      {m_visibilityMaskChangeAction, "/user/hand/right/input/y/click"},
+                                                                  });
+            }
+
             m_meshMaterial = Pbr::Material::CreateFlat(m_context.PbrResources, Pbr::RGBA::White, 1, 0);
 
             XrReferenceSpaceCreateInfo viewSpaceCreateInfo{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
@@ -72,6 +94,18 @@ namespace {
         }
 
         void OnUpdate(const engine::FrameTime& frameTime) override {
+            XrActionStateBoolean state{XR_TYPE_ACTION_STATE_BOOLEAN};
+            XrActionStateGetInfo getInfo{XR_TYPE_ACTION_STATE_GET_INFO};
+            getInfo.action = m_visibilityMaskChangeAction;
+            CHECK_XRCMD(xrGetActionStateBoolean(m_context.Session.Handle, &getInfo, &state));
+            const bool isVisibilityMaskChangeButtonPressed = state.isActive && state.changedSinceLastSync && state.currentState;
+            if (isVisibilityMaskChangeButtonPressed) {
+                m_visibilityMaskType = (m_visibilityMaskType == XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR) ? XR_VISIBILITY_MASK_TYPE_VISIBLE_TRIANGLE_MESH_KHR :
+                                                                                                                    XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR;
+                UpdateVisibleMaskAtViewIndex(m_context.Session.Handle, m_context.Session.PrimaryViewConfigurationType, xr::StereoView::Left);
+                UpdateVisibleMaskAtViewIndex(m_context.Session.Handle, m_context.Session.PrimaryViewConfigurationType, xr::StereoView::Right);
+            }
+
             XrViewLocateInfo locateInfo{XR_TYPE_VIEW_LOCATE_INFO};
             locateInfo.viewConfigurationType = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
             locateInfo.displayTime = frameTime.PredictedDisplayTime;
@@ -100,7 +134,7 @@ namespace {
     private:
         void UpdateVisibleMaskAtViewIndex(XrSession session, XrViewConfigurationType type, uint32_t viewIndex) {
             XrVisibilityMaskKHR mask{XR_TYPE_VISIBILITY_MASK_KHR};
-            CHECK_XRCMD(xrGetVisibilityMaskKHR(session, type, viewIndex, XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask));
+            CHECK_XRCMD(xrGetVisibilityMaskKHR(session, type, viewIndex, m_visibilityMaskType, &mask));
 
             if (mask.vertexCountOutput != 0 && mask.indexCountOutput != 0) {
                 mask.vertexCapacityInput = mask.vertexCountOutput;
@@ -111,7 +145,7 @@ namespace {
                 mask.vertices = visibleMaskVertices.data();
                 mask.indices = visibleMaskIndices.data();
 
-                CHECK_XRCMD(xrGetVisibilityMaskKHR(session, type, viewIndex, XR_VISIBILITY_MASK_TYPE_HIDDEN_TRIANGLE_MESH_KHR, &mask));
+                CHECK_XRCMD(xrGetVisibilityMaskKHR(session, type, viewIndex, m_visibilityMaskType, &mask));
 
                 // xrGetVisibilityMaskKHR returns indices in counter-clockwise winding order
                 // The pbr renderer expects clockwise winding order; thus the winding order inversion is needed
@@ -146,6 +180,9 @@ namespace {
     private:
         std::vector<std::shared_ptr<engine::PbrModelObject>> m_visibleMaskObjects;
         std::shared_ptr<Pbr::Material> m_meshMaterial;
+
+        XrVisibilityMaskTypeKHR m_visibilityMaskType{XR_VISIBILITY_MASK_TYPE_VISIBLE_TRIANGLE_MESH_KHR};
+        XrAction m_visibilityMaskChangeAction{XR_NULL_HANDLE};
 
         xr::SpaceHandle m_viewSpace;
 
