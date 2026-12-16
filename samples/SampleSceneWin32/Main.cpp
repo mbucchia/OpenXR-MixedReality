@@ -53,9 +53,10 @@ void EnterVR() {
         engine::XrAppConfiguration appConfig({"SampleSceneWin32", 1});
         appConfig.RequestedExtensions.push_back(XR_KHR_VISIBILITY_MASK_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_EXT_HAND_JOINTS_MOTION_RANGE_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_PALM_POSE_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME);
-        appConfig.RequestedExtensions.push_back(XR_HTCX_VIVE_TRACKER_INTERACTION_EXTENSION_NAME);
+        // appConfig.RequestedExtensions.push_back(XR_HTCX_VIVE_TRACKER_INTERACTION_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_VALVE_FRAME_CONTROLLER_INTERACTION_EXTENSION_NAME);
 
         // NOTE: Uncomment a filter below to test specific action binding of given profile.
@@ -84,17 +85,17 @@ void EnterVR() {
 
         addScene(true, TryCreateStageScene(app->Context()));
         addScene(true, TryCreateAnimationScene(app->Context()));
-        addScene(true, TryCreateVisibilityMaskScene(app->Context()));
+        addScene(false, TryCreateVisibilityMaskScene(app->Context()));
         addScene(true, TryCreateControllerActionsScene(app->Context()));
         addScene(true, TryCreateHandTrackingScene(app->Context()));
         addScene(false, TryCreateTrackingStateScene(app->Context()));
-        addScene(true, TryCreateQuadLayerScene(app->Context()));
+        addScene(false, TryCreateQuadLayerScene(app->Context()));
         addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
 
         addScene(false, TryCreateTitleScene(app->Context()));
         addScene(false, TryCreatePauseScene(app->Context(), app->ProjectionLayers(), *app));
 
-        addScene(false, TryCreateMenuScene(app->Context(), *app));
+        addScene(true, TryCreateMenuScene(app->Context(), *app));
 
         app->Run();
         app = nullptr;

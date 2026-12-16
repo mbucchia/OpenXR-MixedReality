@@ -165,20 +165,6 @@ namespace {
 
             m_hapticAction = m_menuActionSet->CreateAction("menu_haptics", "Menu Haptics", XR_ACTION_TYPE_VIBRATION_OUTPUT, subactionPaths);
 
-            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
-                                                              {
-                                                                  {m_menuToggleAction, "/user/hand/right/input/menu/click"},
-                                                                  {m_menuToggleAction, "/user/hand/left/input/menu/click"},
-                                                                  {m_menuAimPoseAction, "/user/hand/right/input/aim/pose"},
-                                                                  {m_menuAimPoseAction, "/user/hand/left/input/aim/pose"},
-                                                                  {m_menuGripPoseAction, "/user/hand/right/input/grip/pose"},
-                                                                  {m_menuGripPoseAction, "/user/hand/left/input/grip/pose"},
-                                                                  {m_menuSelectAction, "/user/hand/right/input/trigger/value"},
-                                                                  {m_menuSelectAction, "/user/hand/left/input/trigger/value"},
-                                                                  {m_hapticAction, "/user/hand/right/output/haptic"},
-                                                                  {m_hapticAction, "/user/hand/left/output/haptic"},
-                                                              });
-
             ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/khr/simple_controller",
                                                               {
                                                                   {m_menuToggleAction, "/user/hand/right/input/menu/click"},
@@ -200,13 +186,26 @@ namespace {
                                                                   {m_menuAimPoseAction, "/user/hand/left/input/aim/pose"},
                                                                   {m_menuGripPoseAction, "/user/hand/right/input/grip/pose"},
                                                                   {m_menuGripPoseAction, "/user/hand/left/input/grip/pose"},
-                                                                  {m_menuSelectAction, "/user/hand/right/input/a/click"},
-                                                                  {m_menuSelectAction, "/user/hand/right/input/b/click"},
-                                                                  {m_menuSelectAction, "/user/hand/left/input/x/click"},
-                                                                  {m_menuSelectAction, "/user/hand/left/input/y/click"},
+                                                                  {m_menuSelectAction, "/user/hand/left/input/trigger/value"},
+                                                                  {m_menuSelectAction, "/user/hand/right/input/trigger/value"},
                                                                   {m_hapticAction, "/user/hand/right/output/haptic"},
                                                                   {m_hapticAction, "/user/hand/left/output/haptic"},
                                                               });
+
+            if (context.Extensions.SupportsValveFrameController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
+                                                                  {
+                                                                      {m_menuToggleAction, "/user/hand/right/input/menu/click"},
+                                                                      {m_menuAimPoseAction, "/user/hand/right/input/aim/pose"},
+                                                                      {m_menuAimPoseAction, "/user/hand/left/input/aim/pose"},
+                                                                      {m_menuGripPoseAction, "/user/hand/right/input/grip/pose"},
+                                                                      {m_menuGripPoseAction, "/user/hand/left/input/grip/pose"},
+                                                                      {m_menuSelectAction, "/user/hand/left/input/trigger/click"},
+                                                                      {m_menuSelectAction, "/user/hand/right/input/trigger/click"},
+                                                                      {m_hapticAction, "/user/hand/right/output/haptic"},
+                                                                      {m_hapticAction, "/user/hand/left/output/haptic"},
+                                                                  });
+            }
 
             // Aim space
             XrActionSpaceCreateInfo actionSpaceCreateInfo{XR_TYPE_ACTION_SPACE_CREATE_INFO};

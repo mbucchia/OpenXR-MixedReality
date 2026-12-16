@@ -33,14 +33,13 @@ namespace {
                                                                   {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},
                                                               });
 
-            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/oculus/touch_controller",
                                                               {
                                                                   {m_gripSpaceAction, "/user/hand/left/input/grip/pose"},
                                                                   {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},
                                                               });
-
-            if (context.Extensions.SupportsHandInteraction) {
-                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/hand_interaction",
+            if (context.Extensions.SupportsValveFrameController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {
                                                                       {m_gripSpaceAction, "/user/hand/left/input/grip/pose"},
                                                                       {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},

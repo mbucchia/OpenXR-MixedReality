@@ -21,23 +21,20 @@ namespace {
             m_motionRangeModeChangeAction = actionSet.CreateAction(
                 "motion_range_mode_change_action", "Motion Range Mode Change Action", XR_ACTION_TYPE_BOOLEAN_INPUT, {});
 
-            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
-                                                              {
-                                                                  {m_motionRangeModeChangeAction, "/user/hand/right/input/trigger"},
-                                                                  {m_motionRangeModeChangeAction, "/user/hand/left/input/trigger"},
-                                                              });
-
             ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/khr/simple_controller",
                                                               {
                                                                   {m_motionRangeModeChangeAction, "/user/hand/right/input/select/click"},
                                                                   {m_motionRangeModeChangeAction, "/user/hand/left/input/select/click"},
                                                               });
 
-            if (context.Extensions.SupportsHandInteraction) {
-                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/hand_interaction",
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/oculus/touch_controller",
+                                                              {
+                                                                  {m_motionRangeModeChangeAction, "/user/hand/left/input/x/click"},
+                                                              });
+            if (context.Extensions.SupportsValveFrameController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {
-                                                                      {m_motionRangeModeChangeAction, "/user/hand/left/input/select"},
-                                                                      {m_motionRangeModeChangeAction, "/user/hand/right/input/select"},
+                                                                        {m_motionRangeModeChangeAction, "/user/hand/right/input/x/click"},
                                                                   });
             }
 
