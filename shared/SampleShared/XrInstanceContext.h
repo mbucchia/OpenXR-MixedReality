@@ -42,7 +42,10 @@ namespace sample {
         xr::SetApplicationInfo(instanceCreateInfo.applicationInfo, appInfo, engineInfo);
 
         xr::InstanceHandle instance;
-        CHECK_XRCMD(xrCreateInstance(&instanceCreateInfo, instance.Put(xrDestroyInstance)));
+        if (FAILED(xrCreateInstance(&instanceCreateInfo, instance.Put(xrDestroyInstance)))) {
+            instanceCreateInfo.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 34);
+            CHECK_XRCMD(xrCreateInstance(&instanceCreateInfo, instance.Put(xrDestroyInstance)));
+        }
 
         XrInstanceProperties instanceProperties{XR_TYPE_INSTANCE_PROPERTIES};
         CHECK_XRCMD(xrGetInstanceProperties(instance.Get(), &instanceProperties));
