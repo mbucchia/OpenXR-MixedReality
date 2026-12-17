@@ -143,14 +143,14 @@ copy ..\..\..\OpenXR-Loader\bin\$(Platform)\openxr_loader.dll $(OutDir)</Command
     <ClInclude Include="Resource.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\EyeGazeInteractionUwp\Scene_EyeGazeInteraction.cpp" />
+    <ClCompile Include="..\EyeGazeInteraction\Scene_EyeGazeInteraction.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Scene_Animation.cpp" />
     <ClCompile Include="Scene_ControllerActions.cpp" />
-    <ClCompile Include="..\SampleSceneUwp\Scene_HandTracking.cpp" />
+    <ClCompile Include="Scene_HandTracking.cpp" />
     <ClCompile Include="Scene_FovModifier.cpp" />
     <ClCompile Include="Scene_Menu.cpp" />
     <ClCompile Include="Scene_Pause.cpp" />

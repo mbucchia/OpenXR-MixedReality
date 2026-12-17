@@ -31,15 +31,26 @@ A permissive license whose main conditions require preservation of copyright and
 Copyright (c) 2017-2020 The Khronos Group Inc.
 
 ----
-https://github.com/microsoft/DirectX-Graphics-Samples
+https://github.com/microsoft/DirectXMath
 
-microsoft/DirectX-Graphics-Samples is licensed under the 
+microsoft/DirectXMath is licensed under the
 
 MIT License
 
 A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
 
-Copyright (c) Microsoft. All rights reserved.
+Copyright (c) 2011-2020 Microsoft Corp
+
+----
+https://github.com/microsoft/DirectXTK
+
+microsoft/DirectXTK is licensed under the
+
+MIT License
+
+A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code.
+
+Copyright (c) Microsoft Corporation. All rights reserved.
 
 ----
 https://github.com/fmtlib/fmt
