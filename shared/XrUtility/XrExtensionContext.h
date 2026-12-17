@@ -34,6 +34,7 @@ namespace xr {
         bool SupportsPerformanceMetrics{false};
         bool SupportsViewConfigurationViewsChange{false};
         bool SupportsHandTrackingDataSource{false};
+        bool SupportsHandTrackingAim{false};
         bool SupportsCylinderLayer{false};
         bool SupportsRenderModel{false};
         bool SupportsInteractionRenderModel{false};
@@ -89,6 +90,7 @@ namespace xr {
         extensions.SupportsPerformanceMetrics = extensions.IsEnabled(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
         extensions.SupportsViewConfigurationViewsChange = extensions.IsEnabled(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
         extensions.SupportsHandTrackingDataSource = extensions.IsEnabled(XR_EXT_HAND_TRACKING_DATA_SOURCE_EXTENSION_NAME);
+        extensions.SupportsHandTrackingAim = extensions.IsEnabled(XR_FB_HAND_TRACKING_AIM_EXTENSION_NAME);
         extensions.SupportsCylinderLayer = extensions.IsEnabled(XR_KHR_COMPOSITION_LAYER_CYLINDER_EXTENSION_NAME);
         extensions.SupportsRenderModel = extensions.IsEnabled(XR_EXT_RENDER_MODEL_EXTENSION_NAME);
         extensions.SupportsInteractionRenderModel = extensions.IsEnabled(XR_EXT_INTERACTION_RENDER_MODEL_EXTENSION_NAME);
