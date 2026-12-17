@@ -292,9 +292,6 @@ namespace {
             addAction("trigger_click",
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
-                          {InteractionProfiles::MotionController, "trigger/value", nullptr},
-                          {InteractionProfiles::TouchController, "trigger/value", nullptr},
-                          {InteractionProfiles::HPMixedRealityController, "trigger/value", nullptr},
                           {InteractionProfiles::ViveController, "trigger/click", nullptr},
                           {InteractionProfiles::IndexController, "trigger/click", nullptr},
                           {InteractionProfiles::FrameController, "trigger/click", nullptr},
@@ -329,9 +326,7 @@ namespace {
                       XR_ACTION_TYPE_BOOLEAN_INPUT,
                       {
                           {InteractionProfiles::MotionController, "squeeze/click", nullptr},
-                          {InteractionProfiles::TouchController, "squeeze/value", nullptr},
                           {InteractionProfiles::ViveController, "squeeze/click", nullptr},
-                          {InteractionProfiles::IndexController, "squeeze/value", nullptr},
                           {InteractionProfiles::FrameController, "squeeze/click", nullptr},
                           {InteractionProfiles::ViveTracker, "squeeze/click", nullptr},
                       });
