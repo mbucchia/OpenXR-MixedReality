@@ -42,6 +42,21 @@ namespace {
                                                                   {m_gripSpaceAction, "/user/hand/left/input/grip/pose"},
                                                                   {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},
                                                               });
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
+                                                              {
+                                                                  {m_gripSpaceAction, "/user/hand/left/input/grip/pose"},
+                                                                  {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},
+                                                              });
+
+            if (context.Extensions.SupportsHPMixedRealityController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/hp/mixed_reality_controller",
+                                                                  {
+                                                                      {m_gripSpaceAction, "/user/hand/left/input/grip/pose"},
+                                                                      {m_gripSpaceAction, "/user/hand/right/input/grip/pose"},
+                                                                  });
+            }
+
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {

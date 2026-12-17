@@ -35,6 +35,21 @@ namespace {
                                                                   {m_motionRangeModeChangeAction, "/user/hand/left/input/x/click"},
                                                                   {m_dataSourceModeChangeAction, "/user/hand/right/input/a/click"},
                                                               });
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
+                                                              {
+                                                                  {m_motionRangeModeChangeAction, "/user/hand/left/input/trackpad/click"},
+                                                                  {m_dataSourceModeChangeAction, "/user/hand/right/input/trackpad/click"},
+                                                              });
+
+            if (context.Extensions.SupportsHPMixedRealityController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/hp/mixed_reality_controller",
+                                                                  {
+                                                                      {m_motionRangeModeChangeAction, "/user/hand/left/input/x/click"},
+                                                                      {m_dataSourceModeChangeAction, "/user/hand/right/input/a/click"},
+                                                                  });
+            }
+
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {

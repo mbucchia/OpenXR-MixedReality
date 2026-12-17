@@ -54,6 +54,19 @@ namespace {
                                                               {
                                                                   {m_visibilityMaskChangeAction, "/user/hand/left/input/y/click"},
                                                               });
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
+                                                              {
+                                                                  {m_visibilityMaskChangeAction, "/user/hand/left/input/thumbstick/click"},
+                                                              });
+
+            if (context.Extensions.SupportsHPMixedRealityController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/hp/mixed_reality_controller",
+                                                                  {
+                                                                      {m_visibilityMaskChangeAction, "/user/hand/left/input/y/click"},
+                                                                  });
+            }
+
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {

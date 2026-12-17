@@ -36,6 +36,25 @@ namespace {
                                                                   {m_throwingAction, "/user/hand/right/input/squeeze/value"},
                                                                   {m_throwingAction, "/user/hand/left/input/squeeze/value"},
                                                               });
+
+            ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/microsoft/motion_controller",
+                                                              {
+                                                                  {m_throwingActionPose, "/user/hand/right/input/aim/pose"},
+                                                                  {m_throwingActionPose, "/user/hand/left/input/aim/pose"},
+                                                                  {m_throwingAction, "/user/hand/right/input/squeeze/click"},
+                                                                  {m_throwingAction, "/user/hand/left/input/squeeze/click"},
+                                                              });
+
+            if (context.Extensions.SupportsHPMixedRealityController) {
+                ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/hp/mixed_reality_controller",
+                                                                  {
+                                                                      {m_throwingActionPose, "/user/hand/right/input/aim/pose"},
+                                                                      {m_throwingActionPose, "/user/hand/left/input/aim/pose"},
+                                                                      {m_throwingAction, "/user/hand/right/input/squeeze/value"},
+                                                                      {m_throwingAction, "/user/hand/left/input/squeeze/value"},
+                                                                  });
+            }
+
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {

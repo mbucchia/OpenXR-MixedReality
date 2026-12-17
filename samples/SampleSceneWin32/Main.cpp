@@ -75,9 +75,11 @@ void EnterVR() {
         appConfig.RequestedExtensions.push_back(XR_META_RECOMMENDED_LAYER_RESOLUTION_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_META_PERFORMANCE_METRICS_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_EXT_HP_MIXED_REALITY_CONTROLLER_EXTENSION_NAME);
 
         // NOTE: Uncomment a filter below to test specific action binding of given profile.
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/microsoft/motion_controller");
+        // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/hp/mixed_reality_controller");
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/oculus/touch_controller");
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/htc/vive_controller");
         // appConfig.InteractionProfilesFilter.push_back("/interaction_profiles/valve/index_controller");
