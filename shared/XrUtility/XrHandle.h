@@ -82,5 +82,7 @@ namespace xr {
     class SwapchainHandle : public UniqueXrHandle<XrSwapchain> {};
     class SpatialAnchorHandle : public UniqueXrHandle<XrSpatialAnchorMSFT> {};
     class HandTrackerHandle : public UniqueXrHandle<XrHandTrackerEXT> {};
+    class RenderModelHandle : public UniqueXrHandle<XrRenderModelEXT> {};
+    class RenderModelAssetHandle : public UniqueXrHandle<XrRenderModelAssetEXT> {};
 
 } // namespace xr

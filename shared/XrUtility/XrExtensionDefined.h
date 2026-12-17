@@ -70,3 +70,15 @@
 #else
 #define XR_META_performance_metrics_DEFINED(_, defined, undefined) _(undefined)
 #endif
+
+#ifdef XR_EXT_render_model
+#define XR_EXT_render_model_DEFINED(_, defined, undefined) _(defined)
+#else
+#define XR_EXT_render_model_DEFINED(_, defined, undefined) _(undefined)
+#endif
+
+#ifdef XR_EXT_interaction_render_model
+#define XR_EXT_interaction_render_model_DEFINED(_, defined, undefined) _(defined)
+#else
+#define XR_EXT_interaction_render_model_DEFINED(_, defined, undefined) _(undefined)
+#endif

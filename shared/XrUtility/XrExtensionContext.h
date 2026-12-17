@@ -34,6 +34,8 @@ namespace xr {
         bool SupportsViewConfigurationViewsChange{false};
         bool SupportsHandTrackingDataSource{false};
         bool SupportsCylinderLayer{false};
+        bool SupportsRenderModel{false};
+        bool SupportsInteractionRenderModel{false};
 
         std::vector<const char*> EnabledExtensions;
 
@@ -86,6 +88,8 @@ namespace xr {
         extensions.SupportsViewConfigurationViewsChange = extensions.IsEnabled(XR_EXT_VIEW_CONFIGURATION_VIEWS_CHANGE_EXTENSION_NAME);
         extensions.SupportsHandTrackingDataSource = extensions.IsEnabled(XR_EXT_HAND_TRACKING_DATA_SOURCE_EXTENSION_NAME);
         extensions.SupportsCylinderLayer = extensions.IsEnabled(XR_KHR_COMPOSITION_LAYER_CYLINDER_EXTENSION_NAME);
+        extensions.SupportsRenderModel = extensions.IsEnabled(XR_EXT_RENDER_MODEL_EXTENSION_NAME);
+        extensions.SupportsInteractionRenderModel = extensions.IsEnabled(XR_EXT_INTERACTION_RENDER_MODEL_EXTENSION_NAME);
 
         return extensions;
     }

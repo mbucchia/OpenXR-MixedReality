@@ -74,5 +74,7 @@
     XR_HTCX_vive_tracker_interaction_DEFINED(XR_LIST_FUNCTIONS_XR_HTCX_vive_tracker_interaction, _, __)                             \
     XR_FB_display_refresh_rate_DEFINED(XR_LIST_FUNCTIONS_XR_FB_display_refresh_rate, _, __)                                         \
     XR_META_recommended_layer_resolution_DEFINED(XR_LIST_FUNCTIONS_XR_META_recommended_layer_resolution, _, __)                     \
-    XR_META_performance_metrics_DEFINED(XR_LIST_FUNCTIONS_XR_META_performance_metrics, _, __)
+    XR_META_performance_metrics_DEFINED(XR_LIST_FUNCTIONS_XR_META_performance_metrics, _, __)                                       \
+    XR_EXT_render_model_DEFINED(XR_LIST_FUNCTIONS_XR_EXT_render_model, _, __)                                                       \
+    XR_EXT_interaction_render_model_DEFINED(XR_LIST_FUNCTIONS_XR_EXT_interaction_render_model, _, __)
 // clang-format on
