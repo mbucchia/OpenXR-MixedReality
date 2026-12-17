@@ -85,7 +85,6 @@ namespace {
             if (auto* interactionProfileChangedEvent = xr::event_cast<XrEventDataInteractionProfileChanged>(&eventData)) {
                 m_leftThrowingSpaces.clear();
                 m_rightThrowingSpaces.clear();
-                RecreateSpaces();
             }
         }
 
@@ -115,8 +114,8 @@ namespace {
         }
 
         void OnUpdate(const engine::FrameTime& frameTime) override {
-            // Create spaces on first update using default interaction profiles
-            if (frameTime.FrameIndex == 0) {
+            // Created lazily because the scene may start inactive and miss the first frames.
+            if (m_leftThrowingSpaces.empty()) {
                 RecreateSpaces();
             }
 
