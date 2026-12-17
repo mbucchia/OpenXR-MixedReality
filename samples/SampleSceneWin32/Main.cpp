@@ -101,16 +101,18 @@ void EnterVR() {
         addScene(true, TryCreateFovModifierScene(app->Context(), app->ProjectionLayers()));
 
         addScene(true, TryCreateStageScene(app->Context()));
-        addScene(true, TryCreateAnimationScene(app->Context()));
-        addScene(false, TryCreateVisibilityMaskScene(app->Context()));
-        addScene(true, TryCreateControllerActionsScene(app->Context()));
-        addScene(true, TryCreateHandTrackingScene(app->Context()));
-        addScene(false, TryCreateTrackingStateScene(app->Context(), app->ProjectionLayers()));
-        addScene(false, TryCreateQuadLayerScene(app->Context()));
-        addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
-        addScene(false, TryCreateThrowingScene(app->Context()));
         addScene(false, TryCreateReferenceSpacesScene(app->Context()));
-        addScene(false, TryCreateControllerModelScene(app->Context()));
+        addScene(true, TryCreateAnimationScene(app->Context()));
+
+        addScene(false, TryCreateTrackingStateScene(app->Context(), app->ProjectionLayers()));
+        addScene(true, TryCreateControllerActionsScene(app->Context()));
+        addScene(true, TryCreateControllerModelScene(app->Context()));
+        addScene(true, TryCreateHandTrackingScene(app->Context()));
+        addScene(false, TryCreateThrowingScene(app->Context()));
+        addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
+
+        addScene(false, TryCreateQuadLayerScene(app->Context()));
+        addScene(false, TryCreateVisibilityMaskScene(app->Context()));
 
         addScene(false, TryCreateTitleScene(app->Context()));
         addScene(false, TryCreatePauseScene(app->Context(), app->ProjectionLayers(), *app));
