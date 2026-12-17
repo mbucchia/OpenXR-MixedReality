@@ -225,6 +225,7 @@ namespace {
             if (context.Extensions.SupportsValveFrameController) {
                 ActionContext().SuggestInteractionProfileBindings("/interaction_profiles/valve/frame_controller_valve",
                                                                   {
+                                                                      {m_menuToggleAction, "/user/hand/left/input/view/click"},
                                                                       {m_menuToggleAction, "/user/hand/right/input/menu/click"},
                                                                       {m_menuAimPoseAction, "/user/hand/right/input/aim/pose"},
                                                                       {m_menuAimPoseAction, "/user/hand/left/input/aim/pose"},
