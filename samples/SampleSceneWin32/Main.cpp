@@ -24,6 +24,7 @@ std::unique_ptr<engine::Scene> TryCreateColorFormatScene(engine::Context& contex
 std::unique_ptr<engine::Scene> TryCreateDepthFormatScene(engine::Context& context,
                                                          engine::ProjectionLayers& projectionLayers,
                                                          bool preferD16);
+std::unique_ptr<engine::Scene> TryCreateThrowingScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreatePauseScene(engine::Context& context, engine::ProjectionLayers& layers, engine::XrApp& app);
 std::unique_ptr<engine::Scene> TryCreateMenuScene(engine::Context& context, engine::XrApp& app);
 
@@ -99,6 +100,7 @@ void EnterVR() {
         addScene(false, TryCreateTrackingStateScene(app->Context(), app->ProjectionLayers()));
         addScene(false, TryCreateQuadLayerScene(app->Context()));
         addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
+        addScene(false, TryCreateThrowingScene(app->Context()));
 
         addScene(false, TryCreateTitleScene(app->Context()));
         addScene(false, TryCreatePauseScene(app->Context(), app->ProjectionLayers(), *app));

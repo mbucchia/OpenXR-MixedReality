@@ -159,6 +159,7 @@ copy ..\..\..\OpenXR-Loader\bin\$(Platform)\openxr_loader.dll $(OutDir)</Command
     <ClCompile Include="Scene_QuadLayers.cpp" />
     <ClCompile Include="Scene_Stage.cpp" />
     <ClCompile Include="Scene_SwapchainFormat.cpp" />
+    <ClCompile Include="Scene_Throwing.cpp" />
     <ClCompile Include="Scene_TrackingState.cpp" />
     <ClCompile Include="Scene_VisibilityMask.cpp" />
   </ItemGroup>

@@ -17,6 +17,7 @@
     <ClCompile Include="Scene_SwapchainFormat.cpp" />
     <ClCompile Include="Scene_ProjectionQuality.cpp" />
     <ClCompile Include="Scene_Stage.cpp" />
+    <ClCompile Include="Scene_Throwing.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
