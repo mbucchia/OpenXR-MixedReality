@@ -25,6 +25,7 @@ std::unique_ptr<engine::Scene> TryCreateDepthFormatScene(engine::Context& contex
                                                          engine::ProjectionLayers& projectionLayers,
                                                          bool preferD16);
 std::unique_ptr<engine::Scene> TryCreateThrowingScene(engine::Context& context);
+std::unique_ptr<engine::Scene> TryCreateReferenceSpacesScene(engine::Context& context);
 std::unique_ptr<engine::Scene> TryCreatePauseScene(engine::Context& context, engine::ProjectionLayers& layers, engine::XrApp& app);
 std::unique_ptr<engine::Scene> TryCreateMenuScene(engine::Context& context, engine::XrApp& app);
 
@@ -54,6 +55,8 @@ void EnterVR() {
         engine::XrAppConfiguration appConfig({"SampleSceneWin32", 1});
         appConfig.RequestedExtensions.push_back(XR_KHR_VISIBILITY_MASK_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_KHR_COMPOSITION_LAYER_CYLINDER_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_EXT_LOCAL_FLOOR_EXTENSION_NAME);
+        appConfig.RequestedExtensions.push_back(XR_EXT_STATIONARY_REFERENCE_SPACE_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_HAND_TRACKING_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_HAND_JOINTS_MOTION_RANGE_EXTENSION_NAME);
         appConfig.RequestedExtensions.push_back(XR_EXT_HAND_TRACKING_DATA_SOURCE_EXTENSION_NAME);
@@ -101,6 +104,7 @@ void EnterVR() {
         addScene(false, TryCreateQuadLayerScene(app->Context()));
         addScene(false, TryCreateEyeGazeInteractionScene(app->Context()));
         addScene(false, TryCreateThrowingScene(app->Context()));
+        addScene(false, TryCreateReferenceSpacesScene(app->Context()));
 
         addScene(false, TryCreateTitleScene(app->Context()));
         addScene(false, TryCreatePauseScene(app->Context(), app->ProjectionLayers(), *app));
