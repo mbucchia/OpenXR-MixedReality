@@ -52,16 +52,30 @@ engine::TextLayoutMetrics engine::MeasureText(const TextTextureInfo& textInfo, c
     DWRITE_TEXT_METRICS textMetrics{};
     CHECK_HRCMD(textLayout->GetMetrics(&textMetrics));
 
+    // Line metrics are used instead of HitTestTextPosition(), which is not implemented by Wine.
+    std::vector<DWRITE_LINE_METRICS> lineMetrics(textMetrics.lineCount);
+    UINT32 lineCount = 0;
+    CHECK_HRCMD(textLayout->GetLineMetrics(lineMetrics.data(), (UINT32)lineMetrics.size(), &lineCount));
+    lineMetrics.resize(lineCount);
+
     TextLayoutMetrics metrics{};
     metrics.Height = textMetrics.top + textMetrics.height + textInfo.Margin * 2;
     for (const size_t offset : offsets) {
         // DirectWrite positions are in UTF-16 code units.
         const UINT32 position = (UINT32)xr::utf8_to_wide(utf8Text.substr(0, std::min(offset, utf8Text.size()))).size();
 
-        FLOAT x, y;
-        DWRITE_HIT_TEST_METRICS hitTestMetrics{};
-        CHECK_HRCMD(textLayout->HitTestTextPosition(position, FALSE, &x, &y, &hitTestMetrics));
-        metrics.LineCenters.push_back(textInfo.Margin + hitTestMetrics.top + hitTestMetrics.height / 2);
+        float lineTop = textMetrics.top;
+        float lineHeight = 0;
+        UINT32 lineStart = 0;
+        for (const DWRITE_LINE_METRICS& line : lineMetrics) {
+            lineHeight = line.height;
+            if (position < lineStart + line.length || &line == &lineMetrics.back()) {
+                break;
+            }
+            lineStart += line.length;
+            lineTop += line.height;
+        }
+        metrics.LineCenters.push_back(textInfo.Margin + lineTop + lineHeight / 2);
     }
 
     return metrics;
