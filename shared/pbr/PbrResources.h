@@ -118,7 +118,7 @@ namespace Pbr {
     private:
         void SetBlendState(_In_ ID3D11DeviceContext* context, bool enabled) const;
         void SetRasterizerState(_In_ ID3D11DeviceContext* context, bool doubleSided, bool wireframe) const;
-        void SetDepthStencilState(_In_ ID3D11DeviceContext* context, bool disableDepthWrite) const;
+        void SetDepthStencilState(_In_ ID3D11DeviceContext* context, bool disableDepthWrite, bool disableDepthTest) const;
 
         friend struct Material;
 

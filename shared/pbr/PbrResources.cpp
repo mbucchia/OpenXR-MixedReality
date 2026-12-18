@@ -101,6 +101,11 @@ namespace Pbr {
                         device->CreateDepthStencilState(&depthStencilDesc, Resources.DepthStencilStates[reverseZ][noWrite].put()));
                 }
             }
+
+            CD3D11_DEPTH_STENCIL_DESC noDepthDesc(CD3D11_DEFAULT{});
+            noDepthDesc.DepthEnable = FALSE;
+            noDepthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+            Internal::ThrowIfFailed(device->CreateDepthStencilState(&noDepthDesc, Resources.NoDepthStencilState.put()));
         }
 
         struct DeviceResources {
@@ -121,6 +126,7 @@ namespace Pbr {
             winrt::com_ptr<ID3D11RasterizerState>
                 RasterizerStates[2][2][2]; // Three dimensions for [DoubleSide][Wireframe][FrontCounterClockWise]
             winrt::com_ptr<ID3D11DepthStencilState> DepthStencilStates[2][2]; // Two dimensions for [ReverseZ][NoWrite]
+            winrt::com_ptr<ID3D11DepthStencilState> NoDepthStencilState;
             mutable std::map<uint32_t, winrt::com_ptr<ID3D11ShaderResourceView>> SolidColorTextureCache;
         };
 
@@ -295,7 +301,11 @@ namespace Pbr {
                                 .get());
     }
 
-    void Resources::SetDepthStencilState(_In_ ID3D11DeviceContext* context, bool disableDepthWrite) const {
+    void Resources::SetDepthStencilState(_In_ ID3D11DeviceContext* context, bool disableDepthWrite, bool disableDepthTest) const {
+        if (disableDepthTest) {
+            context->OMSetDepthStencilState(m_impl->Resources.NoDepthStencilState.get(), 1);
+            return;
+        }
         context->OMSetDepthStencilState(m_impl->Resources.DepthStencilStates[m_impl->ReverseZ ? 1 : 0][disableDepthWrite ? 1 : 0].get(), 1);
     }
 } // namespace Pbr

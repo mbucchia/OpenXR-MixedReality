@@ -75,6 +75,7 @@ namespace {
             }
 
             m_meshMaterial = Pbr::Material::CreateFlat(m_context.PbrResources, Pbr::RGBA::White, 1, 0);
+            m_meshMaterial->SetDepthTestDisabled(true);
 
             XrReferenceSpaceCreateInfo viewSpaceCreateInfo{XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
             viewSpaceCreateInfo.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_VIEW;
@@ -183,6 +184,10 @@ namespace {
                         .UpdateBuffers(m_context.Device.get(), m_context.DeviceContext.get(), meshBuilder);
                 }
             } else {
+                if (m_visibleMaskObjects.at(viewIndex)) {
+                    RemoveObject(m_visibleMaskObjects.at(viewIndex));
+                    m_visibleMaskObjects.at(viewIndex) = nullptr;
+                }
                 sample::Trace("VisibleMaskUnavailable: viewIndex: {}, vertexCount: {}, indexCount: {}",
                               viewIndex,
                               mask.vertexCountOutput,

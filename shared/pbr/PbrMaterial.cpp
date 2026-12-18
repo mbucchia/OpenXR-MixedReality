@@ -23,6 +23,8 @@ namespace Pbr {
         clone->m_samplers = m_samplers;
         clone->m_alphaBlended = m_alphaBlended;
         clone->m_doubleSided = m_doubleSided;
+        clone->m_wireframe = m_wireframe;
+        clone->m_depthTestDisabled = m_depthTestDisabled;
         return clone;
     }
 
@@ -78,6 +80,10 @@ namespace Pbr {
         m_alphaBlended = alphaBlended;
     }
 
+    void Material::SetDepthTestDisabled(bool depthTestDisabled) {
+        m_depthTestDisabled = depthTestDisabled;
+    }
+
     void Material::Bind(_In_ ID3D11DeviceContext* context, const Resources& pbrResources) const {
         // If the parameters of the constant buffer have changed, update the constant buffer.
         if (m_parametersChanged) {
@@ -86,7 +92,7 @@ namespace Pbr {
         }
 
         pbrResources.SetBlendState(context, m_alphaBlended);
-        pbrResources.SetDepthStencilState(context, m_alphaBlended);
+        pbrResources.SetDepthStencilState(context, m_alphaBlended, m_depthTestDisabled);
         pbrResources.SetRasterizerState(context, m_doubleSided, m_wireframe);
 
         ID3D11Buffer* psConstantBuffers[] = {m_constantBuffer.get()};

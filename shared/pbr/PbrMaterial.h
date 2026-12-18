@@ -59,6 +59,7 @@ namespace Pbr {
         void SetDoubleSided(bool doubleSided);
         void SetWireframe(bool wireframeMode);
         void SetAlphaBlended(bool alphaBlended);
+        void SetDepthTestDisabled(bool depthTestDisabled);
 
         // Bind this material to current context.
         void Bind(_In_ ID3D11DeviceContext* context, const Resources& pbrResources) const;
@@ -76,6 +77,7 @@ namespace Pbr {
         bool m_alphaBlended{false};
         bool m_doubleSided{false};
         bool m_wireframe{false};
+        bool m_depthTestDisabled{false};
 
         static constexpr size_t TextureCount = ShaderSlots::LastMaterialSlot + 1;
         std::array<winrt::com_ptr<ID3D11ShaderResourceView>, TextureCount> m_textures;
