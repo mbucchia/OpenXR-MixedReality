@@ -170,6 +170,9 @@ namespace {
                     m_userPresenceEventCount++;
                 }
             }
+            if (xr::event_cast<XrEventDataDisplayRefreshRateChangedFB>(&eventData)) {
+                m_refreshRateEventCount++;
+            }
             if (auto* viewsChanged = xr::event_cast<XrEventDataViewConfigurationViewsChangedEXT>(&eventData)) {
                 if (viewsChanged->viewConfigurationType == m_context.Session.PrimaryViewConfigurationType) {
                     m_viewsChangedEventCount++;
@@ -254,7 +257,7 @@ namespace {
             if (XR_FAILED(result)) {
                 fmt::format_to(fmt::appender(buffer), "\nRefresh rate: {}\n", xr::ToCString(result));
             } else {
-                fmt::format_to(fmt::appender(buffer), "\nRefresh rate: {:.1f} Hz\n", currentRate);
+                fmt::format_to(fmt::appender(buffer), "\nRefresh rate: {:.1f} Hz (events={})\n", currentRate, m_refreshRateEventCount);
             }
 
             uint32_t count = 0;
@@ -442,6 +445,7 @@ namespace {
         XrPath m_headPath{XR_NULL_PATH};
         bool m_isUserPresent{false};
         uint32_t m_userPresenceEventCount{0};
+        uint32_t m_refreshRateEventCount{0};
         uint32_t m_viewsChangedEventCount{0};
         XrResult m_perfCounterEnumerateResult{XR_SUCCESS};
         std::vector<XrPath> m_perfCounterPaths;
